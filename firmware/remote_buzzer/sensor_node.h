@@ -13,6 +13,45 @@
 #include "config.h"
 #include "sensor_link.h"
 
+// ---------- Time ----------
+
+// The board's own millis() jumps ahead by 28 hours every seven weeks: it counts 1024 ticks a second,
+// and starts again when the ticks do, not when the milliseconds are used up. A pump would seem to
+// have run for more than a day. This one wraps evenly, so the difference of two times is always right.
+// It has to be asked at least once in seven weeks, which sleepFor() does. It works in interrupts too.
+uint32_t evenMillis() {
+  static uint32_t lastTicks = 0, wraps = 0;
+  const uint32_t mask = taskENTER_CRITICAL_FROM_ISR();
+  const uint32_t ticks = xTaskGetTickCount();
+  if (ticks < lastTicks) wraps++;
+  lastTicks = ticks;
+  const uint32_t ms = static_cast<uint32_t>((static_cast<uint64_t>(wraps) << 32 | ticks) * 1000 / configTICK_RATE_HZ);
+  taskEXIT_CRITICAL_FROM_ISR(mask);
+  return ms;
+}
+#define millis() evenMillis()
+
+// ---------- Watchdog ----------
+
+// If the program ever hangs, the chip starts it again after a quarter of an hour. Once started, the
+// watchdog can't be stopped or changed, also not by a restart. The time is long enough to load a new
+// program over USB. A product that needs a faster one starts its own before the first runNode(), on
+// channel 0. Then the one here does nothing, so it can't hide that the product's own task has stopped.
+constexpr uint32_t NODE_WATCHDOG_S = 900;
+constexpr uint8_t NODE_WATCHDOG_CHANNEL = 7;
+
+void startNodeWatchdog() {
+  if (NRF_WDT->RUNSTATUS) return;
+  NRF_WDT->CONFIG = WDT_CONFIG_SLEEP_Run << WDT_CONFIG_SLEEP_Pos;
+  NRF_WDT->CRV = NODE_WATCHDOG_S * 32768UL - 1;
+  NRF_WDT->RREN = 1UL << NODE_WATCHDOG_CHANNEL;
+  NRF_WDT->TASKS_START = 1;
+}
+
+// Tells the watchdog that the program still runs. A sketch has to call this in any loop of its own
+// that can go on for many minutes.
+void stillRunning() { NRF_WDT->RR[NODE_WATCHDOG_CHANNEL] = WDT_RR_RR_Reload; }
+
 // ---------- What the product's sketch has to give ----------
 
 // Called once after power-up, before anything else: put the product's pins in order.
@@ -430,6 +469,7 @@ void setUpOverUsb() {
   Serial.printf("\n%s sensor. Type help and press Enter.\n", PRODUCT_NAME);
   showSettings();
   while (Serial) {
+    stillRunning();
     if (!Serial.available()) {
       delay(10);
       continue;
@@ -477,6 +517,7 @@ bool mayReportEarly(uint32_t sleptMs) {
 bool sleepFor(uint32_t ms) {
   const uint32_t start = millis();
   while (millis() - start < ms) {
+    stillRunning();
     if (Serial) setUpOverUsb();
     if (reportNow && reportNow() && mayReportEarly(millis() - start)) return true;
     const uint32_t left = ms - (millis() - start);
@@ -526,6 +567,8 @@ uint32_t nextSequence() {
 
 // One round: measure, report, sleep.
 void runNode() {
+  startNodeWatchdog();
+  stillRunning();
   if (Serial) setUpOverUsb();
   const uint16_t batteryMv = readBatteryMv();
   static bool early = false;  // the product asked for this round
@@ -543,6 +586,7 @@ void runNode() {
   report.product = PRODUCT;
   report.batteryMv = batteryMv;
   measure(report, chipC);
+  stillRunning();
   const bool batteryLow = batteryMv < BATTERY_SAVE_MV;
   if (digitalRead(PIN_CHARGE_STATUS) == LOW) report.flags |= sensorlink::kCharging;
   if (batteryLow) report.flags |= sensorlink::kBatteryLow;
