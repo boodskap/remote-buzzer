@@ -58,6 +58,14 @@ Connect the XIAO to a computer with a USB data cable. Open the Arduino IDE's Ser
 
 The buzzer goes on listening while you do this.
 
+## How it fits together
+
+![Cutaway of the remote buzzer on a wall: the speaker behind its grille, radio, amplifier and button beside it, and the battery pack below](docs/images/cutaway.png)
+
+![Exploded view of the remote buzzer with every part named](docs/images/exploded.png)
+
+The pictures are drawn from the 3D model. Small details on the bought boards are simplified. Wires, the antenna, the spring contacts, the screws and the small electronic parts are not drawn.
+
 ## Parts and cost
 
 About **₹2,560** before delivery, if you have a spare phone charger and cable. Prices were on Indian shops' pages in December 2026, and those marked "est." are our estimates. The home receiver is separate and costs about ₹3,100. One receiver serves all your sensors.

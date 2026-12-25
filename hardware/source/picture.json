@@ -1,0 +1,201 @@
+{
+ "model": "model.json",
+ "out": "docs/images",
+ "looks": {
+  "case": "white",
+  "lid": "white",
+  "grille": "blue",
+  "pack": "blue",
+  "cover": "blue",
+  "cell": "lipo",
+  "charger": "board",
+  "radio": "xiao_radio:90",
+  "speaker": "dark",
+  "amp": "board",
+  "plug": "grey",
+  "button": "red",
+  "led": "green"
+ },
+ "cutaway": {
+  "turn": {
+   "x": 90
+  },
+  "cut": [
+   "lid",
+   "grille",
+   "pack"
+  ],
+  "plane": {
+   "axis": "x",
+   "at": -15.0,
+   "remove": "+"
+  },
+  "view": [
+   0.35,
+   -1,
+   0.45
+  ],
+  "scene": [
+   {
+    "name": "wall",
+    "box": [
+     130,
+     150,
+     6
+    ],
+    "at": [
+     0,
+     56,
+     -3
+    ],
+    "look": "wall"
+   },
+   {
+    "name": "cable",
+    "cylinder": [
+     1.9,
+     46
+    ],
+    "axis": "y",
+    "at": [
+     24.4,
+     115,
+     11.1
+    ],
+    "look": "black"
+   }
+  ],
+  "labels": {
+   "grille": [
+    "Speaker grille",
+    "lets the sound out"
+   ],
+   "speaker": [
+    "Speaker",
+    "siren, ring or chime"
+   ],
+   "radio": [
+    "XIAO + LoRa radio",
+    "hears the sensors"
+   ],
+   "amp": [
+    "Amplifier",
+    "drives the speaker"
+   ],
+   "button": [
+    "Quiet button",
+    "stops the sound"
+   ],
+   "pack": [
+    "Battery pack",
+    "snaps out"
+   ],
+   "cell": [
+    "LiPo battery",
+    "takes over in a power cut"
+   ],
+   "cable": [
+    "USB cable",
+    "from a phone charger"
+   ],
+   "wall": [
+    "Wall",
+    "or lay it on a shelf"
+   ]
+  }
+ },
+ "exploded": {
+  "view": [
+   0.6,
+   -1,
+   0.7
+  ],
+  "rows": [
+   "grille",
+   "speaker",
+   [
+    "button",
+    "led"
+   ],
+   "lid",
+   [
+    "radio",
+    "plug",
+    "amp"
+   ],
+   "pack",
+   [
+    "cell",
+    "charger"
+   ],
+   "cover",
+   "case"
+  ],
+  "shift": {
+   "led": [
+    -22,
+    0,
+    0
+   ],
+   "amp": [
+    -34,
+    0,
+    0
+   ]
+  },
+  "labels": {
+   "grille": [
+    "Speaker grille",
+    "printed"
+   ],
+   "speaker": [
+    "Speaker",
+    "40 mm, 4 Ω, 3 W"
+   ],
+   "button": [
+    "Quiet button",
+    "PBS-110"
+   ],
+   "led": [
+    "Light",
+    "green LED, 3 mm"
+   ],
+   "lid": [
+    "Lid",
+    "printed"
+   ],
+   "radio": [
+    "XIAO nRF52840 + LoRa",
+    "Wio-SX1262, 865 MHz"
+   ],
+   "plug": [
+    "USB-C plug",
+    "from a phone charger"
+   ],
+   "amp": [
+    "Amplifier board",
+    "PAM8403"
+   ],
+   "case": [
+    "Case",
+    "printed"
+   ],
+   "pack": [
+    "Battery pack shell",
+    "printed, snaps out"
+   ],
+   "cell": [
+    "LiPo battery",
+    "1800 mAh, protected"
+   ],
+   "charger": [
+    "Charger board",
+    "TP4056, USB-C"
+   ],
+   "cover": [
+    "Battery pack cover",
+    "printed"
+   ]
+  }
+ }
+}
