@@ -13,8 +13,10 @@ assembly "Remote buzzer" {
   use plug = part("plug.part")
   use button = part("button.part")
   use led = part("led.part")
+  use lock = part("lock.part")
   param lift = 0 deg in 0..60 deg "Tip the pack out"
   param slide = 0 mm in 0..60 mm "Then slide it off the hinge"
+  param turn = 0 deg in 0..90 deg "Turn the pack's bar aside"
   joint lid_on = fixed(case.home, lid.home, same_way: true)
   joint grille_on = fixed(lid.grille_seat, grille.seat)
   joint speaker_in = fixed(grille.speaker_seat, speaker.face)
@@ -25,14 +27,17 @@ assembly "Remote buzzer" {
   joint cell_in = fixed(pack.cell_seat, cell.foot)
   joint charger_in = fixed(pack.board_seat, charger.foot)
   // The two radio boards lie on their side, with the USB socket toward the cable
-  frame radio_at = place(origin: [21.4 mm, 55.5 mm, 2.2 mm], z: [0, 0, 1], x: [0, -1, 0])
+  frame radio_at = place(origin: [13.6 mm, 55.5 mm, 2.2 mm], z: [0, 0, 1], x: [0, -1, 0])
   joint radio_in = fixed(radio_at, radio.foot)
   // The charger's cable comes in at the top wall and plugs into the radio board
-  frame plug_at = place(origin: [24.4 mm, 66.5 mm, 11.1 mm], z: [0, 0, 1], x: [0, -1, 0])
+  frame plug_at = place(origin: [10.6 mm, 66.5 mm, 11.1 mm], z: [0, 0, 1], x: [0, -1, 0])
   joint plug_in = fixed(plug_at, plug.foot, same_way: true)
-  // The amplifier lies on the floor under the plug
-  frame amp_at = place(origin: [17 mm, 80 mm, 2.2 mm], z: [0, 0, 1])
+  // The amplifier lies on the floor under the speaker
+  frame amp_at = place(origin: [-15 mm, 80 mm, 2.2 mm], z: [0, 0, 1])
   joint amp_in = fixed(amp_at, amp.foot)
   joint button_in = fixed(lid.button_seat, button.seat)
+  // The bar turns toward the corner beside the latch, away from the speaker
+  frame lock_at = place(origin: [-5.5 mm, 45.8 mm, 23.6 mm], z: [0, 0, 1], x: [cos(turn), sin(turn), 0])
+  joint lock_on = fixed(lock_at, lock.seat, same_way: true)
   joint led_in = fixed(lid.light_seat, led.collar, same_way: true)
 }

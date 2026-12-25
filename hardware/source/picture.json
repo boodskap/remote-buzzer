@@ -14,7 +14,8 @@
   "amp": "board",
   "plug": "grey",
   "button": "red",
-  "led": "green"
+  "led": "green",
+  "lock": "orange"
  },
  "cutaway": {
   "turn": {
@@ -45,7 +46,7 @@
     ],
     "at": [
      0,
-     56,
+     58,
      -3
     ],
     "look": "wall"
@@ -58,8 +59,8 @@
     ],
     "axis": "y",
     "at": [
-     24.4,
-     115,
+     10.6,
+     119,
      11.1
     ],
     "look": "black"
@@ -101,6 +102,10 @@
    "wall": [
     "Wall",
     "or lay it on a shelf"
+   ],
+   "lock": [
+    "Turning bar",
+    "holds the pack in"
    ]
   }
  },
@@ -115,7 +120,8 @@
    "speaker",
    [
     "button",
-    "led"
+    "led",
+    "lock"
    ],
    "lid",
    [
@@ -132,13 +138,8 @@
    "case"
   ],
   "shift": {
-   "led": [
-    -22,
-    0,
-    0
-   ],
    "amp": [
-    -34,
+    0,
     0,
     0
    ]
@@ -195,6 +196,10 @@
    "cover": [
     "Battery pack cover",
     "printed"
+   ],
+   "lock": [
+    "Turning bar",
+    "printed, on an M3 screw"
    ]
   }
  }

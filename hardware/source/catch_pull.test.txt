@@ -1,0 +1,52 @@
+{
+ "title": "Pull on the catch",
+ "format": "5.158",
+ "target": 2,
+ "body": "pack",
+ "inputs": [
+  "pack.mass + cover.mass + cell.mass + charger.mass"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=direi4h2166136261;axis=z;parts=1q0u4,1,1 2v1hg,1,0 3iv3f,1,1 4w1e5,1,0 bpv4o,1,1 gp3ep,1,1 i603r,1,0 lw3b9,1,0 ojlhd,1,0 rvjac,1,1 s5nhg,1,0 vujc9,1,0 yk7b0,1,0;1q0u4:contact=-41,41.2,-41,41.2 0.4,38.8,0.4,38.8 9.6,23.6,9.6,23.6;3iv3f:contact=-41,41.2,-39,39 0.4,38.8,0.4,38.8 9.6,23.6,9.6,12.6;bpv4o:contact=-41,41.2,-17.4,32.6 0.4,38.8,2.6,36.6 9.6,23.6,10.2,20.2;gp3ep:contact=-41,41.2,-12,1 0.4,38.8,20.3,38.8 9.6,23.6,23.6,23.6;rvjac:contact=-41,41.2,-36.6,-19.4 0.4,38.8,1.4,30.4 9.6,23.6,16,20.8;1q0u4:material=PETG;3iv3f:material=PETG;pack.mass + cover.mass + cell.mass + charger.mass @ pack.mass:g1:13.26048 cover.mass:g1:6.131393 cell.mass:g1:36 charger.mass:g1:3 @ pack.mass+cover.mass+cell.mass+charger.mass=58.39187;1q0u4:layout=8860,0,0.7,50.6,11.8,82.2,38.4,14;3iv3f:layout=3000,0,0,19.6,10.3,82.2,38.4,14;bpv4o:layout=1700,0,7.6,19.6,15.2,82.2,38.4,14;rvjac:layout=499,0,-28,15.9,18.4,82.2,38.4,14;making=iyvxux;weighed=1gwllsq,jbqc2c 1g40wpr,1pwshzv xtx18p,qhhciq 1ay9t7n,qhhciq;#=1ytlrn9",
+  "touches": "0=1;0:1q0u4=1;1=1;1:1q0u4=1;1:3iv3f=1;2=1;2:1q0u4=1;2:3iv3f=0.77",
+  "strength": "formed=",
+  "answer": "source=direi4h2166136261;axis=z;solid=3809040997;strength=3502719620;up=[0,0,1];asked=2107681715;seconds=28",
+  "edges": "1pgt7pf=x -30~25 -38.4~41.2 middle max0:-23.2 min1:34|vents concave [0,0,-1] from [-24.8,25,22] to [-23.2,25.8,23.6] 0t7z-f1jl-157-brl5-gs60-@ag40|freed flat [1,0,0] from [34,8,22] to [34,8.8,23.6] 0t7z-m3x4-100-alzn-@zn56"
+ },
+ "partBox": [
+  [-41,0.4,9.6],
+  [41.2,38.8,23.6]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,1],
+ "loadDuration": 0,
+ "temperature": "40 °C",
+ "clamps": [
+  {
+   "name": "Pack held",
+   "faces": [
+    "strip flat [0,0,1] from [-38.4,1,23.6] to [41.2,38.2,23.6] 0t7z-lpm3-93-@c1ly"
+   ],
+   "between": {
+    "x": ["-30 mm","25 mm"]
+   }
+  },
+  {
+   "name": "Cover under the strip",
+   "faces": [
+    "under flat [0,0,-1] from [37.56,8.8,10] to [39,30,10] 0t7z-lpm3-97-@u263"
+   ],
+   "rests": true
+  }
+ ],
+ "forces": [
+  {
+   "name": "Case holds catch",
+   "faces": [
+    "catch flat [0,0,1] from [39,9.2,12.4] to [40.5,18.2,12.4] 0t7z-lpm3-87-@ru2l"
+   ],
+   "force": [0,0,"-20 N"]
+  }
+ ]
+}

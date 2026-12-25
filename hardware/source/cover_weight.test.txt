@@ -1,0 +1,67 @@
+{
+ "title": "Weight on the cover",
+ "format": "5.158",
+ "target": 2,
+ "body": "cover",
+ "inputs": [
+  "pack.mass + cover.mass + cell.mass + charger.mass"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=direi4h2166136261;axis=z;parts=1q0u4,1,1 2v1hg,1,0 4w1e5,1,0 bpv4o,1,1 gp3ep,1,0 i603r,1,0 lw3b9,1,0 nk2mj,1,1 ojlhd,1,0 rvjac,1,0 s5nhg,1,0 vujc9,1,0 yk7b0,1,0;1q0u4:contact=-39,39,-39,39 0.4,38.8,0.4,38.8 8,12.6,8,12.6;bpv4o:contact=-39,39,-17.4,32.6 0.4,38.8,2.6,36.6 8,12.6,10.2,12.6;nk2mj:contact=-39,39,-39,39 0.4,38.8,0.4,38.8 8,12.6,9.6,12.6;1q0u4:material=PETG;pack.mass + cover.mass + cell.mass + charger.mass @ pack.mass:g1:13.26048 cover.mass:g1:6.131393 cell.mass:g1:36 charger.mass:g1:3 @ pack.mass+cover.mass+cell.mass+charger.mass=58.39187;1q0u4:layout=8860,0,0.7,50.6,11.8,78,38.4,4.6;nk2mj:layout=3160,0,0.1,19.6,16.6,78,38.4,4.6;bpv4o:layout=1700,0,7.6,19.6,15.2,78,38.4,4.6;rvjac:layout=499,0,-28,15.9,18.4,78,38.4,4.6;making=iyvxux;weighed=1gwllsq,jbqc2c 1g40wpr,1pwshzv xtx18p,qhhciq 1ay9t7n,qhhciq;#=cqh4em",
+  "touches": "0=1;0:1q0u4=1;1=1;1:1q0u4=1;2=1;2:1q0u4=1;3=1;3:1q0u4=1;3:nk2mj=1",
+  "strength": "formed=",
+  "answer": "source=direi4h2166136261;axis=z;solid=1687322058;strength=2812419977;up=[0,0,1];asked=1252622335;seconds=6",
+  "edges": "a1qqvo=none;bw2gwb=none;51tx3n=none;176jpci=none"
+ },
+ "partBox": [
+  [-39,0.4,8],
+  [39,38.8,12.6]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,1],
+ "loadDuration": "315576000 s",
+ "temperature": "40 °C",
+ "clamps": [
+  {
+   "name": "Screw 1",
+   "faces": [
+    "plate flat [0,0,-1] from [-39,0.4,8] to [39,38.8,8] 0t7z-lpm3-97-@cva5"
+   ],
+   "between": {
+    "x": ["-30.5 mm","-25.5 mm"],
+    "y": ["32.1 mm","37.1 mm"]
+   }
+  },
+  {
+   "name": "Screw 2",
+   "faces": [
+    "plate flat [0,0,-1] from [-39,0.4,8] to [39,38.8,8] 0t7z-lpm3-97-@cva5"
+   ],
+   "between": {
+    "x": ["33.1 mm","38.1 mm"],
+    "y": ["2.1 mm","7.1 mm"]
+   }
+  },
+  {
+   "name": "Screw 3",
+   "faces": [
+    "plate flat [0,0,-1] from [-39,0.4,8] to [39,38.8,8] 0t7z-lpm3-97-@cva5"
+   ],
+   "between": {
+    "x": ["33.1 mm","38.1 mm"],
+    "y": ["32.1 mm","37.1 mm"]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "Catch pulled",
+   "faces": [
+    "edge flat [0,0,1] from [35.6,8.4,9.8] to [38.8,29.6,9.8] 0t7z-lpm3-100-@5pqr"
+   ],
+   "spot": ["38.2 mm","11.4 mm","9.8 mm"],
+   "force": [0,0,"-1 N"]
+  }
+ ]
+}

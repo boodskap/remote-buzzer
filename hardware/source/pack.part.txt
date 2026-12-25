@@ -5,7 +5,7 @@ part "Battery pack shell" {
   made by print(walls: 4, infill: 30)
   or made by print(walls: 4, infill: 30), material "ASA"
 
-  param latch_t = 1.6 mm in 1.2..2 mm "Latch thickness"
+  param latch_t = 1.4 mm in 1.2..2 mm "Latch thickness"
   // rough: charger board size is the usual one for a USB-C TP4056 board. Measure yours.
   param board_l = 28.4 mm in 24..30 mm "Charger board length"
   // why: 12.4 mm inside leaves 2.4 mm over a 10 mm cell, because pouch cells vary and swell with age
@@ -16,7 +16,8 @@ part "Battery pack shell" {
   sketch plan on xy(9.6 mm) { outline = rect(78 mm, 38.4 mm, center: [0, 19.6 mm], corner: 3 mm) }
   body = extrude(plan, top - 9.6 mm)
   soft = chamfer(edges(body.top, body.sides), 0.6 mm)
-  sketch inside_plan on xy(9.6 mm) { inside = rect(74.6 mm, 34.8 mm, center: [0.1 mm, 19.6 mm], corner: 1.4 mm) }
+  // Inner corners nearly square, so that the charger board's square corners have room
+  sketch inside_plan on xy(9.6 mm) { inside = rect(74.6 mm, 34.8 mm, center: [0.1 mm, 19.6 mm], corner: 0.6 mm) }
   inside = cut(inside_plan, depth: top - face - 9.6 mm, from: face - top + 9.6 mm)
 
   // Wall between the charger board and the battery, with a gap for the wires
@@ -25,7 +26,7 @@ part "Battery pack shell" {
   // Rails that hold the charger board off the face, and a stop behind it
   sketch rails_plan on xy(20.8 mm) {
     a = rect(2 mm, 30 mm, center: [-36.4 mm, 17 mm])
-    b = rect(2 mm, 30 mm, center: [-19.4 mm, 17 mm])
+    b = rect(2 mm, 28 mm, center: [-19.4 mm, 16 mm])
   }
   rails = extrude(rails_plan, 1.4 mm)
   sketch stop_plan on xy(16.8 mm) { stop = rect(12 mm, 1.4 mm, center: [-28 mm, 2.2 mm + board_l + 0.9 mm]) }
@@ -34,6 +35,8 @@ part "Battery pack shell" {
   let post_at = [[-28 mm, 34.6 mm], [35.6 mm, 4.6 mm], [35.6 mm, 34.6 mm]]
   sketch posts_plan on xy(9.6 mm) { posts = repeat(circle(d: 5 mm), at: post_at) }
   posts = extrude(posts_plan, top - face - 9.6 mm)
+  sketch pilots_plan on xy(9.6 mm) { pilots = repeat(circle(d: 2.1 mm), at: post_at) }
+  pilots = cut(pilots_plan, depth: 18 mm, both: true)  // half of it on each side: 9 mm into the posts
 
   // Opening for the plug of a USB-C cable
   sketch usb_plan on xz(5 mm) { opening = rect(12.6 mm, 7.2 mm, center: [-28 mm, 17.6 mm], corner: 2 mm) }
@@ -53,7 +56,7 @@ part "Battery pack shell" {
   // It stands on the print bed, so its layers run along it and it needs no supports.
   sketch free_plan on xy(top + 1 mm) {
     side = rect(6 mm, 0.8 mm, center: [37 mm, 8.4 mm])
-    behind = rect(2.4 mm, 23 mm, center: [39 mm - latch_t - 1.2 mm, 19.5 mm])
+    behind = rect(2.4 mm, 23 mm, center: [39 mm - latch_t - 1.2 mm, 19.5 mm], corner: 1.1 mm)
   }
   freed = cut(free_plan, depth: 20 mm)
   // Thicken or thin the strip to its own size, and lift it off the cover
@@ -62,8 +65,12 @@ part "Battery pack shell" {
   sketch under_plan on xy(10 mm) { gap = rect(6 mm, 22 mm, center: [37 mm, 19 mm]) }
   under = cut(under_plan, depth: 1 mm)
   // Catch that clicks under the case's end wall
-  sketch catch_plan on xz(-9.4 mm) { catch = polygon([[38.2 mm, 9.8 mm + 0.2 mm], [39 mm, 10 mm], [40.6 mm, 11.6 mm], [40.6 mm, 12.4 mm], [38.2 mm, 12.4 mm]]) }
-  catch = extrude(catch_plan, 11 mm, down: true)
+  // why: the strip turns about its fixed end, so it moves least there. The catch is near the free end, and
+  // slanted, so that one press frees all of it. A shorter one would shear off
+  sketch catch_plan on xz(-9.2 mm) { catch = polygon([[38.2 mm, 10 mm], [39 mm, 10 mm], [40.5 mm, 11.5 mm], [40.5 mm, 12.4 mm], [38.2 mm, 12.4 mm]]) }
+  catch = extrude(catch_plan, 9 mm, down: true)
+  sketch slant_plan on xy(13 mm) { slant = polygon([[40.5 mm, 9.2 mm], [42 mm, 8 mm], [42 mm, 19 mm], [40.1 mm, 18.2 mm]]) }
+  slant = cut(slant_plan, depth: 3.4 mm)
   // Button for the thumb
   sketch button_plan on xy(16.4 mm) { button = rect(3 mm, 13 mm, center: [39.7 mm, 15.6 mm], corner: 0.8 mm) }
   button = extrude(button_plan, top - 16.4 mm)

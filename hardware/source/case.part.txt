@@ -5,7 +5,7 @@ part "Case" {
   made by print(walls: 4, infill: 25)
   or made by print(walls: 4, infill: 25), material "ASA"
 
-  param room = 56 mm in 56..70 mm "Width of the electronics bay"
+  param room = 60 mm in 60..70 mm "Width of the electronics bay"
   // rough: contact sizes come from a seller's page. Measure yours and set them here and in the pack's cover.
   param contact_l = 15.4 mm in 6..22 mm "Contact block length"
   param contact_w = 4.6 mm in 3..8 mm "Contact block width"
@@ -19,6 +19,9 @@ part "Case" {
   sketch plan on xy { outline = rect(2 * half_x, far_y + wall, center: [0, mid_y], corner: 5 mm) }
   body = extrude(plan, height)
   foot_edge = chamfer(edges(body.bottom, body.sides), 0.6 mm)
+  // Thicker end wall where the pack's latch holds on
+  sketch end_pad_plan on xy { pad = rect(3 mm, 25 mm, center: [half_x - 0.1 mm, 15.6 mm]) }
+  end_pad = extrude(end_pad_plan, 16.1 mm)
   // Seat for the lid over the electronics
   sketch seat_plan on xy(height) { seat = rect(100 mm, far_y, center: [0, 40.4 mm + far_y / 2]) }
   lid_seat = cut(seat_plan, depth: 2 mm)
@@ -32,8 +35,8 @@ part "Case" {
   sketch low_end_plan on yz(-35.4 mm) { gap = rect(44.2 mm, 20 mm, center: [17.1 mm, 24 mm]) }
   low_end = cut(low_end_plan, depth: 10 mm)
   sketch slots_plan on yz(-39 mm) {
-    a = rect(9 mm, 3.2 mm, center: [10 mm, 10.4 mm])
-    b = rect(9 mm, 3.2 mm, center: [29 mm, 10.4 mm])
+    a = rect(9 mm, 3.2 mm, center: [10 mm, 10.4 mm], corner: 0.8 mm)
+    b = rect(9 mm, 3.2 mm, center: [29 mm, 10.4 mm], corner: 0.8 mm)
   }
   hinge_slots = cut(slots_plan, depth: 10 mm)
   // Bevel on that wall that lets the pack tip up
@@ -42,8 +45,8 @@ part "Case" {
 
   // Latch end: a notch for the thumb, and a slot for the catch
   sketch latch_plan on yz(50 mm) {
-    thumb = rect(16 mm, 20 mm, center: [15.5 mm, 26 mm])
-    catch = rect(12.5 mm, 3.8 mm, center: [15 mm, 10.9 mm])
+    thumb = rect(15 mm, 20 mm, center: [15.6 mm, 26.1 mm])
+    catch = rect(12.2 mm, 3.7 mm, center: [14.9 mm, 10.85 mm], corner: 0.8 mm)
   }
   latch_openings = cut(latch_plan, depth: 11 mm)
   sketch lead_in_plan on xz(-7.5 mm) { bevel = polygon([[39 mm, 14.8 mm], [39.4 mm, 14.8 mm], [40.7 mm, 16.1 mm], [39 mm, 16.1 mm]]) }
@@ -67,19 +70,45 @@ part "Case" {
   sketch wire_plan on xz(-16 mm) { way = rect(5 mm, 3 mm, center: [-28 mm, 3.5 mm]) }
   wire_way = cut(wire_plan, depth: 25.4 mm)
 
-  // Two wall screws, hidden behind the pack
-  wall_screws = hole(pack_bay.floor, at: [[-5 mm, 19.6 mm], [27 mm, 19.6 mm]], d: 4.5 mm)
+  // Two wall screws, hidden behind the pack, in a floor that is thicker there
+  sketch pack_pad_plan on pack_bay.floor { pad = rect(49 mm, 24 mm, center: [13 mm, 19.6 mm]) }
+  pack_pad = extrude(pack_pad_plan, 2 mm)
+  wall_screws = hole(pack_pad.top, at: [[-5 mm, 19.6 mm], [27 mm, 19.6 mm]], d: 4.5 mm)
 
-  // Posts for the lid's screws
-  let posts = [[-36.2 mm, 44.4 mm], [36.2 mm, 44.4 mm], [-36.2 mm, 38 mm + room], [36.2 mm, 38 mm + room]]
+  // Two more wall screws, 3.5 mm countersunk, at the ends of the electronics bay
+  // why: with the two behind the pack alone, a pull at the lid or the cable cracked the floor in a simulation.
+  // Their heads stay low, so put these screws in before the electronics
+  sketch end_pads_plan on electronics_bay.floor { pads = repeat(rect(7.4 mm, 17 mm), at: [[-36 mm, 26.2 mm + room], [36 mm, 26.2 mm + room]]) }
+  end_pads = extrude(end_pads_plan, 2.3 mm)
+  end_screws = hole(end_pads.top, at: [[-35.8 mm, 26.2 mm + room], [35.8 mm, 26.2 mm + room]], d: 4 mm, countersink_d: 7 mm)
+
+  // Three posts for the circuit board, with M2 x 5 mm screws. Hand-wired units don't use them.
+  sketch board_posts_plan on electronics_bay.floor { posts = repeat(circle(d: 5 mm), at: [[29.6 mm, 43.9 mm], [-21 mm, 43.9 mm], [-20.2 mm, 59.6 mm]]) }
+  board_posts = extrude(board_posts_plan, 2.5 mm)
+  board_pilots = hole(board_posts.top, at: [[29.6 mm, 43.9 mm], [-21 mm, 43.9 mm], [-20.2 mm, 59.6 mm]], d: 1.6 mm, depth: 3.8 mm)
+
+  // Post for the screw that the pack's turning bar turns on
+  // why: it is joined to the wall beside the pack, because a post that stands alone splits between its layers
+  sketch lock_post_plan on electronics_bay.floor { post = rect(10 mm, 9.4 mm, center: [-5.5 mm, 45.7 mm]) }
+  lock_post = extrude(lock_post_plan, 19.6 mm)
+  lock_pilot = hole(lock_post.top, at: [[-5.5 mm, 45.8 mm]], d: 2.6 mm, depth: 12 mm)
+
+  // Posts for the lid's screws. The fifth stands beside the cable, because a pulled cable presses on the lid there
+  let posts = [[-36.2 mm, 44.4 mm], [36.2 mm, 44.4 mm], [-36.2 mm, 38 mm + room], [36.2 mm, 38 mm + room], [21 mm, 38 mm + room]]
   sketch posts_plan on electronics_bay.floor { posts = repeat(rect(6.6 mm, 6.6 mm), at: posts) }
   lid_posts = extrude(posts_plan, 19.6 mm)
   lid_pilots = hole(lid_posts.top, at: posts, d: 2.1 mm, depth: 9 mm)
 
+  // Thicker wall where the cable tie pulls
+  sketch tie_pad_plan on electronics_bay.floor { pad = rect(26 mm, 2.2 mm, center: [9 mm, 40.2 mm + room]) }
+  tie_pad = extrude(tie_pad_plan, 19 mm)
+  // and a sloped foot, because the pull tries to tear the wall off the floor
+  sketch tie_foot_plan on yz(-14 mm) { foot = polygon([[33.4 mm + room, 1 mm], [33.4 mm + room, 3 mm], [39.2 mm + room, 12 mm], [41.4 mm + room, 12 mm], [41.4 mm + room, 1 mm]]) }
+  tie_foot = extrude(tie_foot_plan, 47 mm)
   // Way in for the charger's cable. It is open at the top, so that the cable is laid in with its plug on,
   // and the lid closes it. A cable tie just inside keeps it from being pulled out.
   param cable_d = 4.2 mm in 3..6 mm "Cable diameter"
-  sketch cable_plan on xz(-(41.2 mm + room - 1 mm)) { slot = rect(cable_d, cable_d + 4 mm, center: [24.4 mm, 21.6 mm - cable_d + (cable_d + 4 mm) / 2], corner: 1 mm) }
+  sketch cable_plan on xz(-(41.2 mm + room - 4 mm)) { slot = rect(cable_d, cable_d + 4 mm, center: [10.6 mm, 21.6 mm - cable_d + (cable_d + 4 mm) / 2], corner: 1 mm) }
   cable_slot = cut(cable_plan, depth: 10 mm)
 
   frame home = place(origin: [0, 0, 0], z: [0, 0, 1])

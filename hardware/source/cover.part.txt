@@ -14,6 +14,12 @@ part "Battery pack cover" {
   collar = extrude(collar_plan, 1.6 mm)
   sketch socket_plan on collar.top { hole = rect(case.contact_l, case.contact_w, center: [-28 mm, 16 mm]) }
   socket = cut(socket_plan)
+  // Rib that stiffens the cover beside the latch
+  // why: a pull on the pack presses the latch's strip onto this end of the cover
+  sketch rib_plan on yz(34.2 mm) { rib = polygon([[7.4 mm, 9 mm], [7.4 mm, 9.6 mm], [9 mm, 12.6 mm], [27.6 mm, 12.6 mm], [31.6 mm, 9.6 mm], [31.6 mm, 9 mm]]) }
+  rib = extrude(rib_plan, 1.4 mm)
+  sketch edge_plan on plate.top { edge = rect(4.4 mm, 21.2 mm, center: [36.6 mm, 19 mm]) }
+  edge = extrude(edge_plan, 0.2 mm)
   frame home = place(origin: [0, 0, 0], z: [0, 0, 1])
   frame print_bed = place(plate.bottom, at: [10 mm, -19 mm])
 }

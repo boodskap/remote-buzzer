@@ -4,9 +4,9 @@ A small box with a speaker that sounds when one of your sensors has news: somebo
 
 | Closed | Battery pack tipped out |
 |---|---|
-| ![The closed buzzer: a round speaker grille, a red button marked QUIET and a green light](docs/images/closed.png) | ![The battery pack tipped out of the case](docs/images/pack_out.png) |
+| ![The closed buzzer: a round speaker grille, a red button marked QUIET, a green light, and a turning bar over the battery pack](docs/images/closed.png) | ![The battery pack tipped out of the case](docs/images/pack_out.png) |
 
-The case is 83 × 101 × 24 mm, and 32 mm at the speaker. The charger's cable, which leaves the top, is not drawn.
+The case is 83 × 105 × 24 mm, and 32 mm at the speaker. A turning bar holds the battery pack in. The charger's cable, which leaves the top, is not drawn.
 
 > [!IMPORTANT]
 > This is a proof of concept, not a finished product. The program compiles and its logic is tested on a computer, but nothing has been printed, wired or run on real boards yet. Have someone qualified check the design and the wiring before you use it.
@@ -60,7 +60,7 @@ The buzzer goes on listening while you do this.
 
 ## How it fits together
 
-![Cutaway of the remote buzzer on a wall: the speaker behind its grille, radio, amplifier and button beside it, and the battery pack below](docs/images/cutaway.png)
+![Cutaway of the remote buzzer on a wall: the speaker behind its grille with the amplifier under it, radio and button beside it, and the battery pack below with its turning bar](docs/images/cutaway.png)
 
 ![Exploded view of the remote buzzer with every part named](docs/images/exploded.png)
 
@@ -68,7 +68,7 @@ The pictures are drawn from the 3D model. Small details on the bought boards are
 
 ## Parts and cost
 
-About **₹2,560** before delivery, if you have a spare phone charger and cable. Prices were on Indian shops' pages in December 2026, and those marked "est." are our estimates. The home receiver is separate and costs about ₹3,100. One receiver serves all your sensors.
+About **₹2,595** before delivery, if you have a spare phone charger and cable. Prices were on Indian shops' pages in December 2026, and those marked "est." are our estimates. The home receiver is separate and costs about ₹3,100. One receiver serves all your sensors.
 
 | Part | About ₹ |
 |---|---|
@@ -82,24 +82,50 @@ About **₹2,560** before delivery, if you have a spare phone charger and cable.
 | 2 Schottky diodes 1N5819 ([Robocraze](https://robocraze.com/products/1n5819-diode-pack-of-5), pack of 5) | 9 |
 | Resettable fuse, 750 mA hold current | 10 (est.) |
 | Resistors 470 Ω, 1 kΩ and 10 kΩ, a 470 µF 10 V capacitor, a green 3 mm LED | 20 (est.) |
-| M2.5 × 8 mm screws: 3 pan head, 4 countersunk | 30 (est.) |
-| About 80 g of PETG filament | 95 (est.) |
+| Screws: 3 M2.5 × 8 mm pan head, 5 M2.5 × 8 mm countersunk, 1 M3 × 16 mm pan head | 35 (est.) |
+| Wall screws with plugs: 2 of 4 mm pan head, 2 of 3.5 mm countersunk | 20 (est.) |
+| About 90 g of PETG filament | 105 (est.) |
 | Wire, heat-shrink tube, foam and mounting tape, small cable tie, epoxy | 100 (est.) |
 | USB phone charger with a BIS mark, 5 V and at least 1 A, and a USB-C cable with a straight plug | have one, or 250 (est.) |
 
 ## Printing
 
+> [!IMPORTANT]
+> **Do not mix these parts with the first set, which has no `pack_lock.stl`.** There, the battery pack had no holes for its cover's screws, and the latch and the case were too weak in our simulation. Print all six parts from this version.
+
 > [!TIP]
 > Measure the speaker, the spring contacts, the boards and the battery cell before you print. If yours differ, change `speaker_d` in [`grille.part.txt`](hardware/source/grille.part.txt), `contact_l`, `contact_w` and `cable_d` in [`case.part.txt`](hardware/source/case.part.txt), and `board_l` in [`pack.part.txt`](hardware/source/pack.part.txt). The pack is made for a cell of 50 × 34 × 10 mm and leaves about 2 mm above it, because these cells vary and swell a little with age. Do not press in a larger one.
 
-PETG or ASA, 4 walls, 0.2 mm layers. Nothing needs supports, and the files already lie the right way up. PLA is not a good choice, because the charger gets warm and the pack's latch bends often.
+PETG or ASA, 0.2 mm layers. Nothing needs supports, and the files already lie the right way up. PLA is not a good choice, because the charger gets warm and the pack's latch bends often.
 
-| File in [`hardware/stl`](hardware/stl) | Copies |
-|---|---|
-| `case.stl`, `lid.stl`, `grille.stl` | 1 each |
-| `pack_shell.stl`, `pack_cover.stl` | 1 each |
+| File in [`hardware/stl`](hardware/stl) | Copies | Walls | Infill |
+|---|---|---|---|
+| `case.stl` | 1 | 4 | 25 % |
+| `lid.stl` | 1 | 6 | 50 % |
+| `grille.stl` | 1 | 4 | 60 % |
+| `pack_shell.stl` | 1 | 4 | 30 % |
+| `pack_cover.stl` | 1 | 4 | 60 % |
+| `pack_lock.stl`, the turning bar | 1 | 4 | 60 % |
 
-[`remote_buzzer_plate.3mf`](hardware/remote_buzzer_plate.3mf) holds all five together, set to PETG, and [`remote_buzzer.step`](hardware/remote_buzzer.step) is for changing them in a CAD program. The pack is the same as in our other indoor sensors.
+**Print the pack first and try its latch** before you print the rest. That it lets go was calculated and not tried.
+
+[`remote_buzzer_plate.3mf`](hardware/remote_buzzer_plate.3mf) holds all six together with these settings, set to PETG, and [`remote_buzzer.step`](hardware/remote_buzzer.step) is for changing them in a CAD program. The pack is the same as in our other indoor sensors.
+
+### Strength
+
+Simulated in PETG at 40 °C, with a target factor of 2. These are estimates for one part each, not a test of a printed case.
+
+| Load | Weakest part | Factor |
+|---|---|---|
+| 2 kg pull at the pack, bar closed | case / bar | 2.7 / 4.2 |
+| 2 kg pull at the pack, bar open | case at the tabs / pack tabs / pack cover | 2.2 / 2.4 / 2.6 |
+| The same, catch of the latch | pack shell | about 2.3, a rough result |
+| 2 kg pull at the cable, away from the wall | lid / case | 2.5 / 6.6 |
+| 2 kg pull along the cable | case | 4.6 |
+| 2 kg pull at the lid | case | 8.4 |
+| Its own weight for ten years | case | 18 |
+
+A poor print can break at these loads. Not simulated: drops, hotter places, wear of the latch, wall plugs, screws and glue. The case is made for **all four wall screws**. With only the two behind the pack it was far too weak.
 
 ## Wiring
 
@@ -124,13 +150,53 @@ The two diodes pass on whichever voltage is higher. So the charger feeds the amp
 
 The radio board uses D1 to D5 and D8 to D10, so leave those free. The BAT pads are under the XIAO: solder that lead before the radio board covers them.
 
-**Cut the D0 pin before you join the two boards.** The radio board has its own 10 kΩ resistor and a small button on D0, and that button would also silence the buzzer.
+**Cut the D0 pin before you join the two boards.** You don't need this with the circuit board below. The radio board has its own 10 kΩ resistor and a small button on D0, and that button would also silence the buzzer.
 
 1. With the USB socket at the top, D0 is the first pin on the left. Cut that pin of the XIAO flush with its black strip, so that it can't enter the radio board. If the strip isn't soldered yet, pull that one pin out of it instead.
 2. Solder the quiet button's wire to D0 on the XIAO itself.
 3. Join the boards. With no battery and no USB cable connected, measure between D0 and 3V3. The meter must not show about 10 kΩ. If it does, the pin still touches the radio board.
 
 The program turns on the XIAO's own pull-up resistor for the button, so no other part is needed. This comes from the maker's board files and has not been measured on real boards.
+
+## Circuit board
+
+![Top and bottom of the circuit board](docs/images/pcb.png)
+
+![The board with the radio boards on it](docs/images/pcb_assembled.png)
+
+The board replaces most of the wiring above. The radio boards and the amplifier are the same bought ones, and the program does not change.
+
+> [!IMPORTANT]
+> This board has been designed and checked on a computer only. Nobody has made or tested one. Have someone qualified review it before you order it.
+
+| In [`hardware/pcb`](hardware/pcb) | For |
+|---|---|
+| [`fabrication/remote_buzzer_gerbers.zip`](hardware/pcb/fabrication/remote_buzzer_gerbers.zip) | The board maker. Order 2 layers, 1.6 mm, lead-free finish |
+| [`fabrication/remote_buzzer_parts_list.csv`](hardware/pcb/fabrication/remote_buzzer_parts_list.csv) and [`..._placement.csv`](hardware/pcb/fabrication/remote_buzzer_placement.csv) | Assembly. Fill in the shop's part numbers, and look at each part's direction in the maker's preview |
+| [`fabrication/remote_buzzer_schematic.pdf`](hardware/pcb/fabrication/remote_buzzer_schematic.pdf) and [`..._assembly_drawing.pdf`](hardware/pcb/fabrication/remote_buzzer_assembly_drawing.pdf) | Building and reviewing |
+| `remote_buzzer.kicad_pro` | Editing in KiCad 9 |
+
+What differs from the hand wiring:
+
+- A small MOSFET is meant to protect the XIAO from a battery that is plugged in the wrong way round. **Still check plus and minus with a meter first,** and connect the battery before USB.
+- D0 is not joined to the radio board, so no pin has to be cut. **Never plug the radio board straight onto the XIAO here.**
+- The diodes are SS14, the flat version of the 1N5819.
+
+| Plug | Pins |
+|---|---|
+| BATTERY, JST PH 2-pin | + and −, from the contacts in the case |
+| AMP, JST XH 3-pin | 5V, G (ground) and IN (the amplifier's L input) |
+| LID, JST XH 4-pin | B and G for the button, L+ and G for the light. The 470 Ω resistor is on the board |
+
+The speaker is still soldered to the amplifier, and never to ground.
+
+1. Solder the small parts, or have the board maker do it. Then solder the sockets.
+2. Solder a short stiff wire to each BAT pad under the XIAO, standing straight down. Plus and minus are marked on the XIAO and on the board. Put the XIAO on with the wires through the two inner holes. Check that they don't touch each other or anything else, solder the 14 pins and then the two wires, and cut them to 2 mm or less.
+3. Solder two rows of 7 pins for the radio board. Plug it on **face down, with its button at the end marked BUTTON**. The wrong way round puts the supply on the wrong pins. Fit the antenna.
+4. Before the battery goes anywhere near, check with a meter that BAT+ and GND, 3V3 and GND, and 5V and GND are not joined.
+5. First power it from USB only, and load the program. Then unplug USB, check the battery's polarity with a meter, and plug the battery in.
+
+In the case, the board sits on three posts with **M2 × 5 mm** screws. Longer ones can come through the floor. The cable's place is the same for both ways to build it. In the 3D model the board touches nothing but its posts. We could not confirm the height of the radio board's sockets (8.5 mm assumed), so measure your kit before you order.
 
 ## Loading the firmware
 
@@ -155,11 +221,12 @@ The program loads from the Arduino IDE over USB-C. **Fit the antenna before you 
 5. Glue the speaker's rim into the grille with a few dots of epoxy. Keep the glue off the cone. Thin foam tape between the two stops rattling.
 6. Push the grille into the ring on the lid and fix it with three dots of glue. Lead the speaker's wires inside.
 7. Fit the button and the light into the lid. A drop of glue holds the light.
-8. Stick the amplifier to the floor beside the cable's place, and the radio with its USB socket toward the cable slot. Keep the antenna flat along the outer wall, away from the battery and the speaker's magnet.
-9. Plug the cable into the XIAO, lay it into the slot, and put a cable tie round it just inside the wall, so that it cannot be pulled out. Screw the lid on.
-10. Put the pack's two tabs into the slots, and press the other end down until it clicks.
-
-Two screws through the back, behind the pack, hang it on a wall. It can also lie on a shelf.
+8. Stick the amplifier flat to the floor under the speaker's place. It must stay below 6 mm there. Screw in the circuit board, or stick the hand-wired radio down with its USB socket toward the cable slot. Keep the antenna flat along a side wall, away from the battery and the speaker's magnet.
+9. For a wall, screw the case on now with **all four screws**: two 4 mm pan head screws behind the pack, and two 3.5 mm countersunk ones at the ends of the electronics bay. It can also lie on a shelf.
+10. Plug the cable into the XIAO, lay it into the slot, and put a cable tie round it just inside the wall, so that it cannot be pulled out. Screw the lid on with five screws.
+11. Screw the turning bar onto the lid with the M3 × 16 screw, just tight enough that it still turns by hand but does not turn by itself. Turn it aside, away from the speaker.
+12. Put the pack's two tabs into the slots, and press the other end down until it clicks. **Turn the bar over the pack.**
+13. Pull at the pack and at the cable with about 2 kg before you trust it. Nothing may crack or come loose.
 
 ## Finding a good place
 
@@ -221,7 +288,7 @@ This part has not been tried with a real gateway.
 
 With the charger, the battery only waits. Without it, listening all the time takes about 18 mA by our calculation (10 for the idle amplifier, 5 for the radio, the rest for the chip). From about 1500 usable mAh that is **about three days**, less while it sounds and for an ageing cell. This is not measured. It beeps when the battery gets low, and then **goes silent**.
 
-So this is not a product for battery alone. The XIAO recharges the pack with about 100 mA, which takes most of a day after a long power cut and may stop before the pack is full. Charging the pack through its own USB-C socket is faster. To take it out, press the button at the pack's end toward the pack, and lift that end. To put it back, tabs in first, then press the other end down until it clicks.
+So this is not a product for battery alone. The XIAO recharges the pack with about 100 mA, which takes most of a day after a long power cut and may stop before the pack is full. Charging the pack through its own USB-C socket is faster. To take it out, turn the bar aside, press the button at the pack's end toward the pack, and lift that end. To put it back, tabs in first, press the other end down until it clicks, and turn the bar over it again.
 
 > [!WARNING]
 > - Charge the pack where you can see it, on a hard surface, at room temperature, and never beside a gas cylinder. Its charger board gets warm, so keep the slots open.
@@ -249,7 +316,7 @@ It is meant as a starting point that a company can take further.
 - **Test first:** reception in real homes with many sensors, loudness in the next room, how the speaker sounds in this case, heat with the charger always on, battery time, and months of standing on charge.
 - **Make delivery certain:** let the receiver send news to the buzzer and wait for its answer, so that a lost report is repeated. This is the biggest step.
 - **Say more:** spoken names from a small memory chip, or a display.
-- **Simplify it:** one circuit board, an amplifier that switches off between sounds (the largest part of the battery use), and a charger made for standby use.
+- **Simplify it:** one circuit board with its own certified radio module and the amplifier on it, an amplifier that switches off between sounds (the largest part of the battery use), and a charger made for standby use.
 - **Make choosing easier,** on the receiver's web page or in an app instead of over USB.
 - **Look into:** WPC equipment type approval for the radio, BIS registration for the cell (IS 16046 Part 2) and the charger, UN 38.3 for shipping the cells, and the rules for battery and electronic waste. If it is to sound for smoke, gas or medical calls, the standards for those systems apply, and they ask for much more than this. Rules change, so ask for the current list.
 

@@ -1,0 +1,16 @@
+Comment,Designator,Footprint,Manufacturer part or type,Description,Qty,LCSC part (choose and check),Fitted by
+10uF,C1,C_0805_2012Metric,10uF X5R 10 V 0805,"Ceramic capacitor 10uF, X5R 10 V, 0805",1,,board maker or by hand
+100nF,C2,C_0805_2012Metric,100nF X7R 16 V 0805,"Ceramic capacitor 100nF, X7R 16 V, 0805",1,,board maker or by hand
+470uF 10V,C3,CP_Radial_D8.0mm_P3.50mm,"470 uF 10 V, 8 mm","Electrolytic capacitor 470 uF 10 V, 8 mm, at most 12 mm high",1,,board maker or by hand
+SS14,"D1,D2",D_SMA,SS14,"Schottky diode 40 V 1 A, SMA (1N5819 type)",2,,board maker or by hand
+750mA,F1,Fuse_1812_4532Metric,"750 mA hold, 6 V or more, 1812","Resettable fuse, holds 750 mA, 1812",1,,board maker or by hand
+BATTERY,J1,JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,B2B-PH-K-S,"JST PH socket, 2 pins, upright",1,,by hand
+AMP,J2,JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,B3B-XH-A,"JST XH socket, 3 pins, upright",1,,by hand
+LID,J3,JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,B4B-XH-A,"JST XH socket, 4 pins, upright",1,,by hand
+AO3401A,Q1,SOT-23,AO3401A,"P-channel MOSFET, SOT-23",1,,board maker or by hand
+100k,R1,R_0805_2012Metric,100k 1% 0805,"Resistor 100k, 0805",1,,board maker or by hand
+10k,R2,R_0805_2012Metric,10k 1% 0805,"Resistor 10k, 0805",1,,board maker or by hand
+1k,R3,R_0805_2012Metric,1k 1% 0805,"Resistor 1k, 0805",1,,board maker or by hand
+470,R4,R_0805_2012Metric,470 1% 0805,"Resistor 470, 0805",1,,board maker or by hand
+XIAO nRF52840,U1,XIAO_nRF52840_Pins,Seeed 102010710 (kit),"XIAO of the kit, with its pins",1,,by hand
+Wio-SX1262 (kit),U2,Wio-SX1262_FaceDown,"Two 1x7 pin headers, 2.54 mm","LoRa board of the kit, face down on two 1x7 pin headers",1,,by hand

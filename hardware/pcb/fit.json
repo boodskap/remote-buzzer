@@ -1,0 +1,6 @@
+{
+ "case": "../remote_buzzer.step",
+ "z": 4.5,
+ "ignore": ["Controller and LoRa radio", "USB-C plug"],
+ "add": [{"name": "USB-C plug", "box": [12, 26, 7], "at": [10.6, 83.2, 7.9]}]
+}

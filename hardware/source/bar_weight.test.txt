@@ -1,0 +1,43 @@
+{
+ "title": "Bar holds for years",
+ "format": "5.158",
+ "target": 2,
+ "body": "lock",
+ "inputs": [
+  "pack.mass + cover.mass + cell.mass + charger.mass"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=direi4h2166136261;axis=z;parts=1q0u4,1,1 2v1hg,1,0 3iv3f,1,0 4w1e5,1,1 bpv4o,1,0 i603r,1,0 lw3b9,1,0 nk2mj,1,1 ojlhd,1,0 rvjac,1,0 s5nhg,1,0 vujc9,1,0 yk7b0,1,0;1q0u4:contact=-6.5,6.5,-6.5,6.5 -25.5,5.5,-25.5,5.5 0,6,0,0;4w1e5:contact=-6.5,6.5,-6.5,6.5 -25.5,5.5,-5.2,5.5 0,6,0,6;nk2mj:contact=-6.5,6.5,-6.5,6.5 -25.5,5.5,-25.5,-7 0,6,0,0;4w1e5:material=PETG;pack.mass + cover.mass + cell.mass + charger.mass @ pack.mass:g1:13.26048 cover.mass:g1:6.131393 cell.mass:g1:36 charger.mass:g1:3 @ pack.mass+cover.mass+cell.mass+charger.mass=58.39187;1q0u4:layout=8860,0,6.2,4.8,-11.8,13,31,6;nk2mj:layout=3160,0,5.6,-26.2,-7,13,31,6;3iv3f:layout=3000,0,5.5,-26.2,-13.3,13,31,6;bpv4o:layout=1700,0,13.1,-26.2,-8.4,13,31,6;rvjac:layout=499,0,-22.5,-29.9,-5.2,13,31,6;making=iyvxux;weighed=1gwllsq,jbqc2c 1g40wpr,1pwshzv xtx18p,qhhciq 1ay9t7n,qhhciq;#=kkyzpm",
+  "touches": "0=1;0:4w1e5=1;1=1;1:1q0u4=1;1:nk2mj=1",
+  "strength": "formed=",
+  "answer": "source=direi4h2166136261;axis=z;solid=2746721484;strength=2352936786;up=[0,0,1];asked=3549999106;seconds=8",
+  "edges": "18bc2sa=x 0~0 -6.5~1.35 near max:1.35 min:-6.5,y -23.5~-23.5 -25.5~5.5 near min:-25.5 min0:-1.65,z 0.4~0.4 0.4~0.4 near min:0.4 min:0.4|screw hole [0,0,-1] from [-1.65,-1.65,0] to [1.65,1.65,6] 0t7z-lpm3-314-@rzfv"
+ },
+ "partBox": [
+  [-6.5,-25.5,0],
+  [6.5,5.5,6]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,1],
+ "loadDuration": "315576000 s",
+ "temperature": "40 °C",
+ "clamps": [
+  {
+   "name": "Screw",
+   "faces": [
+    "screw hole [0,0,-1] from [-1.65,-1.65,0] to [1.65,1.65,6] 0t7z-lpm3-314-@rzfv"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Pack",
+   "faces": [
+    "bar flat [0,0,-1] from [-6.5,-25.5,0.4] to [1.35,5.5,0.4] 0t7z-m3x4-67-qn4i-@lygg"
+   ],
+   "spot": [0,"-23.5 mm","0.4 mm"],
+   "force": [0,0,"1 N"]
+  }
+ ]
+}

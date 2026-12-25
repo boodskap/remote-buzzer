@@ -4,8 +4,8 @@ part "Lid" {
   use grille = part("grille.part")
   material "PETG"
   color "#ece9e1"
-  made by print(walls: 4, infill: 30)
-  or made by print(walls: 4, infill: 30), material "ASA"
+  made by print(walls: 6, infill: 50)
+  or made by print(walls: 6, infill: 50), material "ASA"
   let room = case.room
   let width = room + 2.6 mm
   let bore = grille.speaker_d + 3.4 mm
@@ -14,21 +14,23 @@ part "Lid" {
   plate = extrude(plan, 2 mm)
   far_corners = fillet(edges(plate.back, plate.left + plate.right), 5 mm)
   soft = chamfer(edges(plate.top, plate.sides + far_corners), 0.6 mm)
-  screws = hole(plate.top, at: [[-36.2 mm, 44.4 mm], [36.2 mm, 44.4 mm], [-36.2 mm, 38 mm + room], [36.2 mm, 38 mm + room]], d: 2.8 mm, countersink_d: 5 mm)
+  screws = hole(plate.top, at: [[-36.2 mm, 44.4 mm], [36.2 mm, 44.4 mm], [-36.2 mm, 38 mm + room], [36.2 mm, 38 mm + room], [21 mm, 38 mm + room]], d: 2.8 mm, countersink_d: 5 mm)
   // Ring that the grille sits on. The speaker is taller than the case, so it hangs in here
-  sketch ring_plan on plate.top { ring = circle(d: bore + 4.6 mm, center: [-15 mm, 70 mm]) }
+  sketch ring_plan on plate.top { ring = circle(d: bore + 4.6 mm, center: [-15 mm, 78 mm]) }
   ring = extrude(ring_plan, 6 mm)
-  sketch bore_plan on ring.top { bore = circle(d: bore, center: [-15 mm, 70 mm]) }
+  sketch bore_plan on ring.top { bore = circle(d: bore, center: [-15 mm, 78 mm]) }
   speaker_bore = cut(bore_plan)
   // Hole for the quiet button, and its name
-  button_hole = hole(plate.top, at: [[14 mm, 89 mm]], d: 7.2 mm)
+  button_hole = hole(plate.top, at: [[28 mm, 88 mm]], d: 7.2 mm)
   // Hole for the light
-  light_hole = hole(plate.top, at: [[14 mm, 76 mm]], d: 3.2 mm)
-  sketch words_plan on plate.top { quiet = text("QUIET", height: 4 mm, at: [20 mm, 86.8 mm], align: left) }
+  light_hole = hole(plate.top, at: [[19 mm, 74 mm]], d: 3.2 mm)
+  sketch words_plan on plate.top { quiet = text("QUIET", height: 4 mm, at: [28 mm, 78.4 mm], align: center) }
   words = cut(words_plan, depth: 0.6 mm)
-  frame grille_seat = place(origin: [-15 mm, 70 mm, 29.6 mm], z: [0, 0, 1])
-  frame button_seat = place(origin: [14 mm, 89 mm, 23.6 mm], z: [0, 0, 1])
-  frame light_seat = place(origin: [14 mm, 76 mm, 21.6 mm], z: [0, 0, 1])
+  // The screw of the pack's turning bar goes through here into the case
+  lock_hole = hole(plate.top, at: [[-5.5 mm, 45.8 mm]], d: 3.3 mm)
+  frame grille_seat = place(origin: [-15 mm, 78 mm, 29.6 mm], z: [0, 0, 1])
+  frame button_seat = place(origin: [28 mm, 88 mm, 23.6 mm], z: [0, 0, 1])
+  frame light_seat = place(origin: [19 mm, 74 mm, 21.6 mm], z: [0, 0, 1])
   frame home = place(origin: [0, 0, 0], z: [0, 0, 1])
   frame print_bed = place(plate.bottom, at: [0, 50 mm])
 }
