@@ -124,6 +124,14 @@ The two diodes pass on whichever voltage is higher. So the charger feeds the amp
 
 The radio board uses D1 to D5 and D8 to D10, so leave those free. The BAT pads are under the XIAO: solder that lead before the radio board covers them.
 
+**Cut the D0 pin before you join the two boards.** The radio board has its own 10 kΩ resistor and a small button on D0, and that button would also silence the buzzer.
+
+1. With the USB socket at the top, D0 is the first pin on the left. Cut that pin of the XIAO flush with its black strip, so that it can't enter the radio board. If the strip isn't soldered yet, pull that one pin out of it instead.
+2. Solder the quiet button's wire to D0 on the XIAO itself.
+3. Join the boards. With no battery and no USB cable connected, measure between D0 and 3V3. The meter must not show about 10 kΩ. If it does, the pin still touches the radio board.
+
+The program turns on the XIAO's own pull-up resistor for the button, so no other part is needed. This comes from the maker's board files and has not been measured on real boards.
+
 ## Loading the firmware
 
 The program loads from the Arduino IDE over USB-C. **Fit the antenna before you power the radio.**
