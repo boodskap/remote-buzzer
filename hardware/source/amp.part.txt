@@ -1,0 +1,13 @@
+partdown 3
+part "Amplifier board" {
+  bought
+  designation "PAM8403 amplifier board, 5 V, without a volume knob"
+  mass 2 g
+  color "#2f6b4f"
+  // rough: outline only, from the seller's stated size, 21 x 18 x 3 mm
+  sketch plan on xy { outline = rect(18 mm, 21 mm, corner: 0.6 mm) }
+  board = extrude(plan, 1.6 mm)
+  sketch chip_plan on board.top { chip = rect(6 mm, 10 mm) }
+  chip = extrude(chip_plan, 1.4 mm)
+  frame foot = place(board.bottom, at: [0, 0])
+}

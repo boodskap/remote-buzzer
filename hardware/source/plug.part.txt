@@ -1,0 +1,12 @@
+partdown 3
+part "USB-C plug" {
+  bought
+  designation "USB-A to USB-C cable, straight plug, any phone cable"
+  mass 25 g
+  color "#e4e6e8"
+  // rough: outline of a common straight plug. Lengths differ from cable to cable
+  param long = 26 mm in 14..34 mm "Length of the plug's body"
+  sketch plan on yz { grip = rect(7 mm, 12 mm, corner: 2 mm) }
+  grip = extrude(plan, long, down: true)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

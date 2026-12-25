@@ -1,0 +1,28 @@
+partdown 3
+part "Speaker grille" {
+  material "PETG"
+  color "#4f8a96"
+  made by print(walls: 4, infill: 60)
+  or made by print(walls: 4, infill: 60), material "ASA"
+  // rough: speakers sold as 40 mm differ a little. Measure yours.
+  param speaker_d = 40 mm in 36..41 mm "Speaker diameter"
+  // Drawn face up. It prints face down.
+  sketch plan on xy { outline = circle(d: speaker_d + 8 mm) }
+  face = extrude(plan, 2.4 mm)
+  soft = chamfer(edges(face.top, face.sides), 0.8 mm)
+  // Rim that the speaker is glued into, and that centres the grille in the lid's ring
+  sketch rim_plan on face.bottom {
+    rim = circle(d: speaker_d + 3 mm) - circle(d: speaker_d + 0.6 mm)
+  }
+  rim = extrude(rim_plan, 3 mm)
+  // Openings for the sound
+  sketch slots_plan on face.top {
+    a = repeat(rect(2.4 mm, 30 mm, corner: 1.1 mm), at: [[-4.6 mm, 0], [0, 0], [4.6 mm, 0]])
+    b = repeat(rect(2.4 mm, 25 mm, corner: 1.1 mm), at: [[-9.2 mm, 0], [9.2 mm, 0]])
+    c = repeat(rect(2.4 mm, 16 mm, corner: 1.1 mm), at: [[-13.8 mm, 0], [13.8 mm, 0]])
+  }
+  slots = cut(slots_plan, depth: 2.4 mm)
+  frame seat = place(face.bottom, at: [0, 0])
+  frame speaker_seat = place(face.bottom, at: [0, 0])
+  frame print_bed = place(face.top, at: [0, 0])
+}

@@ -1,0 +1,19 @@
+partdown 3
+part "Battery pack cover" {
+  use case = part("case.part")
+  material "PETG"
+  color "#4f8a96"
+  made by print(walls: 4, infill: 60)
+  or made by print(walls: 4, infill: 60), material "ASA"
+  // Closes the pack on the side that nobody sees
+  sketch plan on xy(8 mm) { outline = rect(78 mm, 38.4 mm, center: [0, 19.6 mm], corner: 3 mm) }
+  plate = extrude(plan, 1.6 mm)
+  screws = hole(plate.bottom, at: [[-28 mm, -34.6 mm], [35.6 mm, -4.6 mm], [35.6 mm, -34.6 mm]], d: 2.8 mm)
+  // Collar that the pack's half of the contacts is glued into
+  sketch collar_plan on plate.top { collar = rect(case.contact_l + 2 mm, case.contact_w + 3 mm, center: [-28 mm, 16 mm]) }
+  collar = extrude(collar_plan, 1.6 mm)
+  sketch socket_plan on collar.top { hole = rect(case.contact_l, case.contact_w, center: [-28 mm, 16 mm]) }
+  socket = cut(socket_plan)
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(plate.bottom, at: [10 mm, -19 mm])
+}

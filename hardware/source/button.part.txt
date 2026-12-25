@@ -1,0 +1,15 @@
+partdown 3
+part "Push button" {
+  bought
+  designation "Push button PBS-110, normally open, 7 mm thread"
+  mass 3 g
+  color "#c8452f"
+  // rough: outline only, from sellers' stated sizes
+  sketch neck_plan on xy { neck = circle(d: 6.8 mm) }
+  neck = extrude(neck_plan, 2.4 mm, down: true)
+  sketch body_plan on neck.bottom { outline = circle(d: 9.5 mm) }
+  inside = extrude(body_plan, 14 mm)
+  sketch cap_plan on neck.top { cap = circle(d: 9 mm) }
+  cap = extrude(cap_plan, 4 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

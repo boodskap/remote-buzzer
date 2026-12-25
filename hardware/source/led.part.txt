@@ -1,0 +1,14 @@
+partdown 3
+part "Light" {
+  bought
+  designation "Green LED, 3 mm"
+  mass 0.3 g
+  color "#58b368"
+  // rough: usual size of a 3 mm LED, legs left out
+  sketch foot_plan on xy { foot = circle(d: 3.8 mm) }
+  foot = extrude(foot_plan, 1 mm, down: true)
+  sketch body_plan on xy { body = circle(d: 2.9 mm) }
+  body = extrude(body_plan, 4.3 mm)
+  dome = fillet(edges(body.top, body.sides), 1.4 mm)
+  frame collar = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

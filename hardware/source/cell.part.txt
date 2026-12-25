@@ -1,0 +1,14 @@
+partdown 3
+part "Battery cell" {
+  bought
+  designation "LiPo cell 103450, 3.7 V 1800 mAh, with protection board"
+  mass 36 g
+  color "#b9bec4"
+  // rough: outline only, from the seller's stated size
+  param x = 50 mm in 3..100 mm "Length"
+  param y = 34 mm in 3..100 mm "Width"
+  param z = 10 mm in 1..60 mm "Height"
+  sketch plan on xy { outline = rect(x, y, corner: 1.5 mm) }
+  body = extrude(plan, z)
+  frame foot = place(body.bottom, at: [0, 0])
+}

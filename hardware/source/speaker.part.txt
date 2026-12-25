@@ -1,0 +1,16 @@
+partdown 3
+part "Speaker" {
+  bought
+  designation "Speaker 40 mm, 4 ohm, 3 W"
+  mass 45 g
+  color "#5d646b"
+  // rough: outline only, from sellers' stated sizes. Heights of 13 to 23 mm are sold
+  param tall = 20 mm in 12..23 mm "Height"
+  sketch frame_plan on xy { rim = circle(d: 40 mm) }
+  rim = extrude(frame_plan, 4 mm, down: true)
+  sketch cone_plan on rim.bottom { cone = circle(d: 32 mm) }
+  cone = extrude(cone_plan, tall - 12 mm)
+  sketch magnet_plan on cone.bottom { magnet = circle(d: 28 mm) }
+  magnet = extrude(magnet_plan, 8 mm)
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

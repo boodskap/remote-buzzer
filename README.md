@@ -1,0 +1,279 @@
+# Remote Buzzer
+
+A small box with a speaker that sounds when one of your sensors has news: somebody presses the call button, water leaks, a door stays open. It listens to the sensors' own radio reports, so it needs no Wi-Fi and no internet. You can print and build it yourself. It runs from a USB phone charger, and a battery takes over in a power cut.
+
+| Closed | Battery pack tipped out |
+|---|---|
+| ![The closed buzzer: a round speaker grille, a red button marked QUIET and a green light](docs/images/closed.png) | ![The battery pack tipped out of the case](docs/images/pack_out.png) |
+
+The case is 83 × 101 × 24 mm, and 32 mm at the speaker. The charger's cable, which leaves the top, is not drawn.
+
+> [!IMPORTANT]
+> This is a proof of concept, not a finished product. The program compiles and its logic is tested on a computer, but nothing has been printed, wired or run on real boards yet. Have someone qualified check the design and the wiring before you use it.
+>
+> **It is a convenience, not an alarm system.** Radio reports get lost, and a report that the buzzer does not hear makes no sound. It must not replace a certified smoke, gas or carbon monoxide alarm, a nurse call or an emergency button.
+
+## What it does
+
+- **Sounds for the sensors you choose,** with a siren, a ding-dong or a short chime, so that you can tell a leak from a visitor.
+- **Works out of the box.** Everything that the receiver warns about already has a sound. You only change what you don't like.
+- **Has one button.** A press makes it quiet. When nothing sounds, a press tests the speaker and the radio.
+- **Notices a bad place.** If it misses three reports of a sensor in a row that the receiver did get, it gives two low beeps.
+- **Goes on in a power cut,** for about three days by calculation.
+- **Shows up on the [LoRa Receiver](https://github.com/boodskap/lora-receiver)'s web page,** which can pass its state on to [Boodskap](https://boodskap.io), an IoT platform. From the web page you can make it ring, or keep it quiet at night.
+- **Works with a LoRaWAN gateway** instead: your network server tells it when to ring.
+
+You can use as many buzzers as you like. They only listen, so they do not disturb each other or the sensors.
+
+## Which sensor makes which sound
+
+| Sound | When a sensor says yes to |
+|---|---|
+| **Siren**, until you press the button. It comes back for five seconds every ten minutes while the sensor still says yes | `leak`, `gas_leak`, `smoke`, `co_alarm`, `fallen`, `water_high` |
+| **Ring**, ding-dong every 15 seconds for five minutes, or until you press the button | `called`, `alarm`, `running_dry`, `left_on`, `left_open`, `missed`, `disturbed` |
+| **Chime**, once | everything else that the receiver warns about, such as `arrived`, `finished`, `full` or `refill` |
+| Nothing | plain states, such as `open` or `motion`, until you choose a sound for them |
+
+After five minutes the siren sounds for ten seconds in every minute.
+
+### Choosing without a computer
+
+Something chimed or rang that you never want to hear again? Hold the button for five seconds, within ten minutes. Three falling beeps mean that this reading of this sensor stays silent from now on. One low beep means no: a siren can only be silenced for good over USB.
+
+### Choosing over USB
+
+Connect the XIAO to a computer with a USB data cable. Open the Arduino IDE's Serial Monitor with line ending "New Line", and type:
+
+| Type | What it does |
+|---|---|
+| `heard` | Lists the sensors that were heard, with their readings, sounds and signal |
+| `sound 4A2F open chime` | Chimes when the door sensor 4A2F opens. The receiver's web page shows the same four characters in a new sensor's name |
+| `sound all arrived none` | No sound for `arrived`, whichever sensor it is |
+| `sound all all none` | Silence for everything that is not chosen by itself. Start with this if only a few sensors matter |
+| `sound 4A2F all usual` | Forgets that choice |
+| `sounds` | Lists your choices |
+| `volume 5` | 1 to 10. The siren is always at full volume |
+| `play siren` | Lets you hear `siren`, `ring` or `chime` |
+| `help` | Lists all of it |
+
+The buzzer goes on listening while you do this.
+
+## Parts and cost
+
+About **₹2,560** before delivery, if you have a spare phone charger and cable. Prices were on Indian shops' pages in December 2026, and those marked "est." are our estimates. The home receiver is separate and costs about ₹3,100. One receiver serves all your sensors.
+
+| Part | About ₹ |
+|---|---|
+| Seeed XIAO nRF52840 with Wio-SX1262 radio and antenna, sold as a kit ([Robocraze](https://robocraze.com/products/seeed-studio-xiao-nrf52840-module-wio-sx1262-kit-for-meshtastic)) | 1,519 |
+| Speaker 40 mm, 4 Ω, 3 W, at most 23 mm high ([FlyRobo](https://www.flyrobo.in/4r-3w-40mm-mini-power-amplifier-speaker)) | 199 |
+| PAM8403 amplifier board, the flat one without a volume knob, about 21 × 18 mm ([Inkocean](https://inkocean.in/products/pam8403-stereo-digital-amplifier-board-2-3w-class-d)) | 40 |
+| Push button PBS-110, normally open, 7 mm thread ([FlyRobo](https://www.flyrobo.in/pbs-110-push-button-switch-press-through-green)) | 29 |
+| LiPo cell 103450, 3.7 V 1800 mAh, with protection board ([Probots](https://probots.co.in/3-7v-1800mah-lipo-battery-103450-open-ended.html)) | 339 |
+| TP4056 charger board, USB-C, with protection: B+, B−, OUT+ and OUT− pads ([Robocraze](https://robocraze.com/products/tp4056-battery-charger-c-type-module-with-protection-1)) | 18 |
+| Magnetic spring contact pair, 2-pin ([Probots](https://probots.co.in/2p-magnetic-spring-loaded-pogo-pin-male-female-connector-socket-2-54-mm-pitch-dip.html)) | 149 |
+| 2 Schottky diodes 1N5819 ([Robocraze](https://robocraze.com/products/1n5819-diode-pack-of-5), pack of 5) | 9 |
+| Resettable fuse, 750 mA hold current | 10 (est.) |
+| Resistors 470 Ω, 1 kΩ and 10 kΩ, a 470 µF 10 V capacitor, a green 3 mm LED | 20 (est.) |
+| M2.5 × 8 mm screws: 3 pan head, 4 countersunk | 30 (est.) |
+| About 80 g of PETG filament | 95 (est.) |
+| Wire, heat-shrink tube, foam and mounting tape, small cable tie, epoxy | 100 (est.) |
+| USB phone charger with a BIS mark, 5 V and at least 1 A, and a USB-C cable with a straight plug | have one, or 250 (est.) |
+
+## Printing
+
+> [!TIP]
+> Measure the speaker, the spring contacts, the boards and the battery cell before you print. If yours differ, change `speaker_d` in [`grille.part.txt`](hardware/source/grille.part.txt), `contact_l`, `contact_w` and `cable_d` in [`case.part.txt`](hardware/source/case.part.txt), and `board_l` in [`pack.part.txt`](hardware/source/pack.part.txt). The pack is made for a cell of 50 × 34 × 10 mm and leaves about 2 mm above it, because these cells vary and swell a little with age. Do not press in a larger one.
+
+PETG or ASA, 4 walls, 0.2 mm layers. Nothing needs supports, and the files already lie the right way up. PLA is not a good choice, because the charger gets warm and the pack's latch bends often.
+
+| File in [`hardware/stl`](hardware/stl) | Copies |
+|---|---|
+| `case.stl`, `lid.stl`, `grille.stl` | 1 each |
+| `pack_shell.stl`, `pack_cover.stl` | 1 each |
+
+[`remote_buzzer_plate.3mf`](hardware/remote_buzzer_plate.3mf) holds all five together, set to PETG, and [`remote_buzzer.step`](hardware/remote_buzzer.step) is for changing them in a CAD program. The pack is the same as in our other indoor sensors.
+
+## Wiring
+
+![Wiring diagram with every part named](docs/images/wiring.png)
+
+Also as a [PDF to print](docs/wiring_diagram.pdf).
+
+| From | To |
+|---|---|
+| Battery pack +, − | XIAO BAT+, BAT− pads |
+| Phone charger's cable | XIAO's own USB-C socket |
+| XIAO 5V, and battery pack + | Each through its own 1N5819, stripe away from it, to the 750 mA fuse |
+| Fuse, GND | Amplifier 5V, GND |
+| 470 µF capacitor | Amplifier 5V (+) and GND (−, the marked side) |
+| D6 | 10 kΩ, and from there to the amplifier's L input |
+| 1 kΩ | Between the amplifier's L input and GND |
+| Amplifier L+, L− | The speaker. **Never connect either one to ground** |
+| Button | D0 and GND |
+| D7 | 470 Ω, then the LED's long leg. Its short leg goes to GND |
+
+The two diodes pass on whichever voltage is higher. So the charger feeds the amplifier while it can, and the battery takes over at once when it can't. The 10 kΩ and 1 kΩ resistors bring the signal down to what the amplifier expects. Without the 1 kΩ one, speaker and amplifier are overdriven.
+
+The radio board uses D1 to D5 and D8 to D10, so leave those free. The BAT pads are under the XIAO: solder that lead before the radio board covers them.
+
+## Loading the firmware
+
+The program loads from the Arduino IDE over USB-C. **Fit the antenna before you power the radio.**
+
+1. In Preferences, add this board address: `https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json`
+2. In Boards Manager, install **Seeed nRF52 Boards**. In Library Manager, install **RadioLib 8.0.0**.
+3. Change the 16 numbers of `LINK_KEY` in [`config.h`](firmware/remote_buzzer/config.h) to the ones in your receiver and your sensors. **The buzzer only hears sensors that have the same key.** The key in this repository is public, so anybody could set the buzzer off with it. Do not publish yours. This prints a new one, if you have Python:
+   ```sh
+   python3 -c "import secrets; print(', '.join('0x%02X' % b for b in secrets.token_bytes(16)))"
+   ```
+4. Open `firmware/remote_buzzer`, choose **Seeed XIAO nRF52840**, and upload. If the port does not appear, press the reset button twice quickly.
+
+## Putting it together
+
+![Inside of the case: the speaker on the left, the radio and the cable's plug on the right, the button between them](docs/images/inside.png)
+
+1. Glue the spring half of the contacts into the case's tower, with its wires led out through the opening.
+2. Wire the pack: cell red to B+, black to B−, OUT+ and OUT− to the flat half of the contacts. Keep the cell's bare wires apart all the time, and do not solder onto the cell itself.
+3. **Before you glue the pack's contacts, check with a meter that plus meets plus, and that the magnets attract.** Let this half find its place on the other one, and then glue it. Screw on the pack's cover, and charge the pack through its own USB-C socket until its light shows that it is full.
+4. Try everything on the table first, with the speaker lying free. A press of the button should give two rising beeps when the receiver is on.
+5. Glue the speaker's rim into the grille with a few dots of epoxy. Keep the glue off the cone. Thin foam tape between the two stops rattling.
+6. Push the grille into the ring on the lid and fix it with three dots of glue. Lead the speaker's wires inside.
+7. Fit the button and the light into the lid. A drop of glue holds the light.
+8. Stick the amplifier to the floor beside the cable's place, and the radio with its USB socket toward the cable slot. Keep the antenna flat along the outer wall, away from the battery and the speaker's magnet.
+9. Plug the cable into the XIAO, lay it into the slot, and put a cable tie round it just inside the wall, so that it cannot be pulled out. Screw the lid on.
+10. Put the pack's two tabs into the slots, and press the other end down until it clicks.
+
+Two screws through the back, behind the pack, hang it on a wall. It can also lie on a shelf.
+
+## Finding a good place
+
+A sensor sends only as strongly as the **receiver** needs. If the buzzer is much farther away from the sensor, or behind more walls, it can miss reports that the receiver gets.
+
+1. Put the buzzer nearer to the receiver than to the far end of the house, if you can.
+2. Trigger each sensor that matters, and check that the buzzer sounds.
+3. After a day, type `heard` over USB. It counts what was missed for each sensor. Above 0 dB is a comfortable signal. Below about −10 dB, look for a better place.
+
+Two low beeps mean that three reports of one sensor in a row were missed. It cannot notice a report that neither the buzzer nor the receiver heard. The receiver's web page shows sensors that went silent.
+
+**Check it once a month:** press the call button, or wet the leak sensor. The buzzer's own button tests its speaker and its link to the receiver, but not whether it hears your sensors.
+
+## Settings on the receiver
+
+The buzzer has its own card on the [LoRa Receiver](https://github.com/boodskap/lora-receiver)'s web page. It gets new settings at its next report, within ten minutes, or at once if you press its button while nothing sounds.
+
+| Name | First value | Meaning |
+|---|---|---|
+| `period_s` | 600 | Time between its own reports. A shorter time brings settings sooner |
+| `buzzer` | 1 | 0 lets only the siren sound, for quiet nights. `switch_on` still rings |
+| `switch_on` | 0 | 1 makes it ring until somebody presses the button, which sets it back to 0 |
+
+It reports `mains_on`, `switched_on` and its battery.
+
+### What the sounds and the light mean
+
+| Sound | Meaning |
+|---|---|
+| Two rising beeps after a press | The speaker works, and the receiver answered |
+| One low beep after a press | The receiver did not answer, or this can't be done |
+| Three falling beeps after a long press | This one stays silent from now on |
+| Two low beeps | Reports of a sensor were missed. Look for a better place |
+| Two short beeps every ten minutes | The battery is low and there is no power |
+
+| Light | Meaning |
+|---|---|
+| Blinks fast | It is sounding |
+| A flash every two seconds | It is quiet, but a sensor still says yes |
+| A single flash | It heard a sensor |
+| On all the time | The radio does not work |
+
+## Using a LoRaWAN gateway
+
+LoRaWAN messages are encrypted for the network server, so the buzzer **can't listen to LoRaWAN sensors by itself**. Instead, it waits for a message from your network server, and you decide there when to send one. It listens all the time (Class C), so it should ring within seconds. The firmware is set to India's IN865 band.
+
+1. Over USB, type `show` to see the DevEUI. Register it on your network server as an OTAA device, **Class C**, LoRaWAN 1.0.4 with regional parameters RP002-1.0.4, and then type the following and close the Serial Monitor:
+   ```
+   joineui 0000000000000000
+   appkey  <the 32 digits from the network server>
+   link lorawan
+   ```
+2. Paste [`lorawan/payload_formatter.js`](lorawan/payload_formatter.js) into the network server, for uplinks and downlinks.
+3. To make it ring, send a downlink on port 1: `{"switch_on": 1}`. `{"switch_on": 0}` stops it, and so does its button. `{"link": "receiver"}` goes back to the home receiver.
+
+This part has not been tried with a real gateway.
+
+## Battery
+
+With the charger, the battery only waits. Without it, listening all the time takes about 18 mA by our calculation (10 for the idle amplifier, 5 for the radio, the rest for the chip). From about 1500 usable mAh that is **about three days**, less while it sounds and for an ageing cell. This is not measured. It beeps when the battery gets low, and then **goes silent**.
+
+So this is not a product for battery alone. The XIAO recharges the pack with about 100 mA, which takes most of a day after a long power cut and may stop before the pack is full. Charging the pack through its own USB-C socket is faster. To take it out, press the button at the pack's end toward the pack, and lift that end. To put it back, tabs in first, then press the other end down until it clicks.
+
+> [!WARNING]
+> - Charge the pack where you can see it, on a hard surface, at room temperature, and never beside a gas cylinder. Its charger board gets warm, so keep the slots open.
+> - The pack stays on a charger all the time. Look at it every few months. If it bulges or its cover no longer sits flat, stop using it.
+> - Do not use a swollen, dented or unprotected cell.
+> - Do not carry a loose pack with keys or coins. Its contacts are live.
+> - Some of these charger boards do not charge from a USB-C to USB-C cable. A USB-A to USB-C cable works.
+
+## More cautions
+
+- **We have not measured how loud it is.** Check that you hear it in the rooms where it matters, with doors closed. Do not hold it to your ear.
+- **A press of the button tells nobody.** The person who called does not learn that you heard it.
+- **It can't tell you which sensor it was,** only what kind of news. The receiver's web page shows it.
+- **It hears the home radio link only,** and not while it sends its own report, about a second every ten minutes. Sensors that you switch to LoRaWAN are silent for it.
+- **Keep the receiver.** Sensors expect its answer. Without one they send each report three times, and their batteries empty sooner.
+- **In a power cut** the buzzer and the battery sensors go on, but the receiver may not.
+- **Uploading a new program** has to finish within two minutes, because a watchdog starts the chip again when the program stops. Pressing reset twice avoids that.
+- **Privacy.** Reports on the home link are signed, so they cannot be forged without your key, but they are not encrypted. Somebody who recorded old reports could play them again after the buzzer was restarted, and make it sound.
+- **Radio rules.** The home link uses 865.4 MHz, in India's licence-exempt 865 to 868 MHz band. Other countries have other rules.
+
+## To make this a product
+
+It is meant as a starting point that a company can take further.
+
+- **Test first:** reception in real homes with many sensors, loudness in the next room, how the speaker sounds in this case, heat with the charger always on, battery time, and months of standing on charge.
+- **Make delivery certain:** let the receiver send news to the buzzer and wait for its answer, so that a lost report is repeated. This is the biggest step.
+- **Say more:** spoken names from a small memory chip, or a display.
+- **Simplify it:** one circuit board, an amplifier that switches off between sounds (the largest part of the battery use), and a charger made for standby use.
+- **Make choosing easier,** on the receiver's web page or in an app instead of over USB.
+- **Look into:** WPC equipment type approval for the radio, BIS registration for the cell (IS 16046 Part 2) and the charger, UN 38.3 for shipping the cells, and the rules for battery and electronic waste. If it is to sound for smoke, gas or medical calls, the standards for those systems apply, and they ask for much more than this. Rules change, so ask for the current list.
+
+## Using the listening code elsewhere
+
+A wall display, a light or a siren can listen in the same way. Copy three files that know nothing about buzzers:
+
+| File | What it does |
+|---|---|
+| `sensor_link.h` | The radio messages |
+| `listener.h` | Receives them with RadioLib on any SX1262 radio, and checks their signature. It never sends |
+| `heard_sensors.h` | Remembers each sensor's last report, sorts out repeated and old ones, and counts what was missed. No Arduino code |
+
+```cpp
+Listener listener(radio, IRQ_PIN);  // the radio is set up as in config.h
+HeardSensors heard;
+
+void setup() { /* set up the radio */ listener.start(); }
+
+void loop() {
+  static Listener::Message m;
+  if (!listener.next(m)) return;
+  if (m.isReport) {
+    if (const HeardSensor* s = heard.report(m.report, m.snrDb, m.rssiDbm, millis())) show(*s);
+  } else {
+    heard.answer(m.answer, millis());  // notices reports that were missed
+  }
+}
+```
+
+## In this repository
+
+| Folder | What is in it |
+|---|---|
+| [`firmware/remote_buzzer`](firmware/remote_buzzer) | The program. `sounds.h` decides what sounds and for how long. `sensor_node.h` and `sensor_link.h` are shared with other sensor products and come from the [receiver's repository](https://github.com/boodskap/lora-receiver) |
+| [`lorawan`](lorawan) | Payload formatter for The Things Stack and ChirpStack |
+| [`hardware`](hardware) | STL, 3MF and STEP files, and the source of the 3D model in `source` |
+| [`docs`](docs) | Wiring diagram and pictures |
+| [`tests`](tests) | Checks that need no hardware: `tests/run.sh` |
+
+## License
+
+[MIT](LICENSE). The program uses [RadioLib](https://github.com/jgromes/RadioLib), which has an MIT license too.
