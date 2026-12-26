@@ -47,5 +47,12 @@ inline bool reportToReceiver(const sensorlink::Report& r) { fakeTold = r; fakeTi
 inline bool joinLorawan() { return lorawan.in = fakeAnswers; }
 inline bool reportToGateway(const sensorlink::Report& r) { fakeTold = r; fakeTimesTold++; return true; }
 inline void showSettings() {}
-inline bool obey(char* line) { return !strcmp(line, "show") || !strcmp(line, "help"); }
+extern uint8_t fakeKey[16];
+extern bool fakeHasKey;
+inline const uint8_t* linkKey() { return fakeHasKey ? fakeKey : LINK_KEY; }
+inline bool obey(char* line) {
+  if (!strcmp(line, "key none")) return fakeHasKey = false, true;
+  if (!strncmp(line, "key ", 4)) return fakeHasKey = sensorlink::parseHex(line + 4, fakeKey, sizeof(fakeKey));
+  return !strcmp(line, "show") || !strcmp(line, "help");
+}
 inline void beginNode() { prepareSensor(); for (const sensorlink::Item& item : PRODUCT_SETTINGS) settings.product.add(item.code, item.value); radioReady = true; }

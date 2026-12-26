@@ -7,8 +7,9 @@
 
 #include "sensor_link.h"
 
-// SAME: change these 16 numbers to your own before you use the units. The ones here are public,
-// so anybody could pose as your sensor and set the buzzer off with them.
+// SAME: the key that every sensor starts with. It is public, so anybody could pose as your sensor with it.
+// You need not change it here: give each sensor the key of your home over USB, which the receiver shows
+// under "Add a sensor" on its page. For many units it can be quicker to put your own 16 numbers here.
 constexpr uint8_t LINK_KEY[16] = {0x31, 0x9C, 0x47, 0xE0, 0x5B, 0x12, 0xAA, 0x6D,
                                   0x84, 0x3F, 0xC1, 0x70, 0x2E, 0xD9, 0x56, 0x0B};
 // SAME: radio settings for the home receiver, inside India's licence-exempt 865-868 MHz band.

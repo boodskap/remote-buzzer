@@ -25,15 +25,17 @@ struct HeardSensor {
   uint32_t aliveAt = 0;       // millis() of its last report or the receiver's last answer to it
   bool onLorawan = false;     // the receiver sent it to a LoRaWAN gateway, so it can't be heard here
   bool silent = false;        // see HeardSensors::judge()
+  bool usesHome = false;      // it has the key of the home. Then the published one counts no more
 };
 
 // The sensors that are remembered through a restart, as they are kept in a file
 struct KnownSensors {
-  static constexpr uint8_t kVersion = 1;
-  static constexpr size_t kMost = 32;
+  static constexpr uint8_t kVersion = 2;
+  static constexpr size_t kMost = 64;
   struct One {
     uint16_t id, product;
     uint32_t periodS;
+    uint8_t usesHome;
   };
   uint8_t version;
   uint8_t count;
@@ -47,9 +49,12 @@ class HeardSensors {
   static constexpr size_t kPlaces = KnownSensors::kMost;  // as many as the receiver has
 
   // Takes a genuine report. Returns the sensor if the report is new, or nullptr if it is a
-  // repetition or an old message that somebody plays again.
-  HeardSensor* report(const sensorlink::Report& r, float snrDb, float rssiDbm, uint32_t now) {
+  // repetition or an old message that somebody plays again. withHome: it came with the key of the
+  // home. After that, a report with the published key may be anybody's.
+  HeardSensor* report(const sensorlink::Report& r, float snrDb, float rssiDbm, uint32_t now, bool withHome = false) {
+    if (!believes(r.nodeId, withHome)) return nullptr;
     HeardSensor* s = place(r.nodeId, now);
+    learnKey(*s, withHome);
     const uint32_t last = s->latest.sequence;
     if (s->hasReport && r.sequence == last) return nullptr;
     if (s->hasReport && r.sequence < last) {
@@ -77,8 +82,10 @@ class HeardSensors {
 
   // Takes the receiver's answer to a sensor. Returns the sensor if the report that it answers was
   // not heard here: then this unit is in a worse place than the receiver.
-  HeardSensor* answer(const sensorlink::Answer& a, uint32_t now) {
+  HeardSensor* answer(const sensorlink::Answer& a, uint32_t now, bool withHome = false) {
+    if (!believes(a.nodeId, withHome)) return nullptr;
     HeardSensor* s = place(a.nodeId, now);
+    learnKey(*s, withHome);
     s->aliveAt = now;  // the receiver heard it just now
     s->silent = false;
     if (a.command == sensorlink::kUseLorawan) s->onLorawan = true;
@@ -128,6 +135,12 @@ class HeardSensors {
     return false;
   }
 
+  // When this unit was given another key: what it knew of the sensors' keys says nothing any more.
+  void forgetKeys() {
+    for (HeardSensor& s : all_) s.usesHome = false;
+    changed_ = true;
+  }
+
   // Whether people count on it to call for help or to tell of danger. The receiver has the same list.
   static bool looksAfterPeople(uint16_t product) {
     switch (product) {
@@ -155,6 +168,7 @@ class HeardSensors {
       if (!s.id || !s.product) continue;
       out.all[out.count].id = s.id;
       out.all[out.count].product = s.product;
+      out.all[out.count].usesHome = s.usesHome;
       out.all[out.count++].periodS = s.periodS;
     }
   }
@@ -164,11 +178,20 @@ class HeardSensors {
       all_[i].id = known.all[i].id;
       all_[i].product = known.all[i].product;
       all_[i].periodS = known.all[i].periodS;
+      all_[i].usesHome = known.all[i].usesHome;
       all_[i].heardAt = all_[i].aliveAt = now;
     }
   }
 
  private:
+  bool believes(uint16_t id, bool withHome) const {
+    const HeardSensor* s = find(id);
+    return withHome || !s || !s->usesHome;
+  }
+  void learnKey(HeardSensor& s, bool withHome) {
+    if (withHome && !s.usesHome) s.usesHome = changed_ = true;
+  }
+
   // Until a sensor has told its period: the first setting of these products, or else the longest
   // first setting that any product has.
   static uint32_t unknownPeriodS(uint16_t product) {

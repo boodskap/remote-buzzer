@@ -172,6 +172,7 @@ constexpr uint8_t SETTINGS_VERSION = 2;
 constexpr const char* SETTINGS_FILE = "/settings";
 constexpr const char* RESTARTS_FILE = "/restarts";
 constexpr const char* NONCES_FILE = "/nonces";
+constexpr const char* HOME_KEY_FILE = "/homekey";
 
 bool readFile(const char* name, void* data, size_t size) {
   Adafruit_LittleFS_Namespace::File file(InternalFS);
@@ -335,7 +336,37 @@ void takeSettings(const sensorlink::Items<sensorlink::kMaxSettings>& wanted) {
 
 // ---------- Home receiver ----------
 
-const uint8_t* linkKey() { return ownKey ? ownKey() : LINK_KEY; }
+// The key of the home, which its receiver shows on its page. Without it a sensor speaks with LINK_KEY.
+struct SavedHomeKey {
+  uint8_t key[16];
+  uint32_t check;
+};
+SavedHomeKey homeKey;
+bool hasHomeKey = false;
+
+uint32_t checkOfHomeKey(const uint8_t key[16]) {
+  const uint8_t what[] = {'h', 'o', 'm', 'e'};
+  return static_cast<uint32_t>(sensorlink::siphash24(key, what, sizeof(what)));
+}
+
+void loadHomeKey() { hasHomeKey = readFile(HOME_KEY_FILE, &homeKey, sizeof(homeKey)) && homeKey.check == checkOfHomeKey(homeKey.key); }
+
+bool forgetHomeKey() {
+  InternalFS.remove(HOME_KEY_FILE);
+  hasHomeKey = false;
+  return !InternalFS.exists(HOME_KEY_FILE);
+}
+
+bool saveHomeKey(const char* digits) {
+  SavedHomeKey next;
+  if (!sensorlink::parseHex(digits, next.key, sizeof(next.key))) return false;
+  next.check = checkOfHomeKey(next.key);
+  if (!writeFile(HOME_KEY_FILE, &next, sizeof(next))) return Serial.println("Could not write to the flash."), false;
+  loadHomeKey();
+  return hasHomeKey;
+}
+
+const uint8_t* linkKey() { return ownKey ? ownKey() : hasHomeKey ? homeKey.key : LINK_KEY; }
 
 // Sends a report and waits for the receiver to answer it.
 bool sendAndWait(sensorlink::Report& report, sensorlink::Answer& answer) {
@@ -446,6 +477,7 @@ void showSettings() {
     const sensorlink::SettingKind* k = sensorlink::settingKind(item.code);
     if (k) Serial.printf("set %s %ld   (%s, %s)\n", k->name, static_cast<long>(item.value), k->label, k->unit);
   }
+  if (!ownKey) Serial.printf("key       %s\n", hasHomeKey ? "of your home" : "as published. The receiver's page says how to change it");
   Serial.print("joineui   ");
   printEui(settings.joinEui);
   Serial.print("deveui    ");
@@ -460,6 +492,7 @@ void showHelp() {
   Serial.println("link lorawan         send to a LoRaWAN gateway");
   Serial.println("id 1..65535          this sensor's number at the home receiver");
   Serial.println("set period_s 600     a setting, by the names that show prints");
+  if (!ownKey) Serial.println("key 0123...          the key of your home, 32 hexadecimal digits; \"key none\" forgets it");
   Serial.println("joineui, deveui      16 hexadecimal digits");
   Serial.println("appkey, nwkkey       32 hexadecimal digits; \"nwkkey none\" for LoRaWAN 1.0");
   Serial.println("defaults             forget all of it");
@@ -486,7 +519,9 @@ bool obey(char* line) {
   if (!strcmp(line, "help")) return showHelp(), true;
   if (!strcmp(line, "restart")) restart();
   if (obeyToo && obeyToo(line, value)) return true;
+  if (!strcmp(line, "key")) return !strcmp(value, "none") ? forgetHomeKey() : saveHomeKey(value);
   if (!strcmp(line, "defaults")) {
+    forgetHomeKey();
     useDefaults(next);
   } else if (!strcmp(line, "link")) {
     if (!strcmp(value, "receiver")) {
@@ -619,6 +654,7 @@ void beginNode() {
   Serial.begin(115200);
   InternalFS.begin();
   loadSettings(settings);
+  loadHomeKey();
   sequence = sensorlink::firstSequence(countRestart());
   radioReady = startRadio();
   if (settings.link == kLorawan) startLorawan();

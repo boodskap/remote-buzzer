@@ -221,11 +221,11 @@ The program loads from the Arduino IDE over USB-C. **Fit the antenna before you 
 
 1. In Preferences, add this board address: `https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json`
 2. In Boards Manager, install **Seeed nRF52 Boards**. In Library Manager, install **RadioLib 8.0.0**.
-3. Change the 16 numbers of `LINK_KEY` in [`config.h`](firmware/remote_buzzer/config.h) to the ones in your receiver and your sensors. **The buzzer only hears sensors that have the same key.** The key in this repository is public, so anybody could set the buzzer off with it. Do not publish yours. This prints a new one, if you have Python:
-   ```sh
-   python3 -c "import secrets; print(', '.join('0x%02X' % b for b in secrets.token_bytes(16)))"
-   ```
-4. Open `firmware/remote_buzzer`, choose **Seeed XIAO nRF52840**, and upload. If the port does not appear, press the reset button twice quickly.
+3. Open `firmware/remote_buzzer`, choose **Seeed XIAO nRF52840**, and upload. If the port does not appear, press the reset button twice quickly.
+
+**Then give it the key of your home, the same as your sensors.** The buzzer hears sensors that have your home's key, and new ones that still speak with the key published in this repository. On the receiver's page, open **Add a sensor** and press **Show the line**. With the buzzer on USB, open the Serial Monitor, with line ending "New Line", send that line, and close the Serial Monitor again. **Without it the buzzer stays silent for every sensor that has the home's key.**
+
+Once the buzzer has heard a sensor with the home's key, it no longer believes the published one for that sensor. But anybody nearby could still pose as a new sensor and set the buzzer off. To rule that out, change the 16 numbers of `LINK_KEY` in [`config.h`](firmware/remote_buzzer/config.h) before you upload. The buzzer then hears only sensors that have your home's key.
 
 ## Putting it together
 

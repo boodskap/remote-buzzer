@@ -19,6 +19,8 @@ bool fakeAnswers = true;
 int fakeRestarts = 0, fakeTimesTold = 0;
 sensorlink::Report fakeTold;
 std::string fakeFile, fakeKnown;
+uint8_t fakeKey[16];
+bool fakeHasKey = false;
 
 #include "remote_buzzer.ino"
 
@@ -50,12 +52,12 @@ void send(uint16_t id, uint32_t sequence, uint8_t code, int32_t value, const uin
   uint8_t out[sensorlink::kMaxReportSize];
   arrive(out, sensorlink::encode(r, key, out));
 }
-void answerTo(uint16_t id, uint32_t sequence) {
+void answerTo(uint16_t id, uint32_t sequence, const uint8_t* key = LINK_KEY) {
   sensorlink::Answer a;
   a.nodeId = id;
   a.sequence = sequence;
   uint8_t out[sensorlink::kMaxAnswerSize];
-  arrive(out, sensorlink::encode(a, LINK_KEY, out));
+  arrive(out, sensorlink::encode(a, key, out));
 }
 void press(uint32_t ms) {
   fakePins[D0] = LOW;
@@ -261,6 +263,52 @@ int main() {
   // The file brings the sensors back after a restart
   loadKnownSensors();
   CHECK(heard.find(0x7777) && !heard.find(0x7777)->silent && heard.find(0x7777)->periodS == 60);
+
+  // The key of the home. Until the buzzer has it, a sensor that speaks with it can't be heard.
+  while (ringer.size()) ringer.remove(ringer[0].id, ringer[0].code);
+  const uint8_t home[16] = {0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF, 0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF};
+  send(0x5151, 1, sensorlink::kLeak, 1, home);
+  run(1000);
+  CHECK(!heard.find(0x5151) && soundMs == 0);
+  const int restartsBefore = fakeRestarts;
+  Serial.open = true;
+  CHECK(type("key 123").find("Not understood") != std::string::npos);
+  CHECK(type("key 0123456789ABCDEF0123456789ABCDEF").find("OK") != std::string::npos);
+  Serial.open = false;
+  run(100);
+  CHECK(fakeRestarts == restartsBefore + 1);  // so that the receiver hears the buzzer soon with its new key
+  // A sensor that still has the published key is heard as before, and then with the home's
+  send(0x5151, 2, sensorlink::kLeak, 0);
+  run(1000);
+  CHECK(heard.find(0x5151) && !heard.find(0x5151)->usesHome);
+  send(0x5151, 3, sensorlink::kLeak, 1, home);
+  run(1000);
+  CHECK(heard.find(0x5151)->usesHome && soundMs > 800);
+  send(0x5151, 4, sensorlink::kLeak, 0, home);
+  run(1000);
+  CHECK(!ringer.any());
+  // From then on the published key counts no more for it, neither for a report nor for an answer
+  send(0x5151, 5, sensorlink::kLeak, 1);
+  run(1000);
+  CHECK(!ringer.any() && soundMs == 0 && heard.find(0x5151)->latest.sequence == 4);
+  answerTo(0x5151, 9);
+  run(100);
+  CHECK(heard.find(0x5151)->missed == 0);
+  answerTo(0x5151, 9, home);
+  run(100);
+  CHECK(heard.find(0x5151)->missed == 1);
+  // Also after a restart
+  run(61000);
+  loadKnownSensors();
+  CHECK(heard.find(0x5151)->usesHome);
+  send(0x5151, 10, sensorlink::kLeak, 1);
+  run(1000);
+  CHECK(!ringer.any());
+  // Without the key again, the buzzer starts afresh
+  Serial.open = true;
+  CHECK(type("key none").find("OK") != std::string::npos && !heard.find(0x5151)->usesHome);
+  Serial.open = false;
+  run(100);
 
   // LoRaWAN: joins as Class C, and a downlink rings within a second
   settings.link = kLorawan;

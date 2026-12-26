@@ -111,8 +111,8 @@ void testHeard() {
   CHECK(h.answer(a, 0) && h.find(1)->missedInARow == 2);
   CHECK(h.report(from(1, 15, kOpen, 1), 5, -90, 0) && h.find(1)->missedInARow == 0 && h.find(1)->missed == 2);
   // The place of the sensor that was silent for longest is given away
-  for (uint16_t i = 2; i <= 33; i++) CHECK(h.report(from(i, 1, kOpen, 0), 5, -90, i));
-  CHECK(!h.find(1) && h.find(2) && h.find(33));
+  for (uint16_t i = 2; i <= 65; i++) CHECK(h.report(from(i, 1, kOpen, 0), 5, -90, i));
+  CHECK(!h.find(1) && h.find(2) && h.find(65));
 }
 
 void testSilence() {

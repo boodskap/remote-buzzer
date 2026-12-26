@@ -125,10 +125,10 @@ void frontTask() {
 
 // ---------- Listening ----------
 
-void takeReport(const sensorlink::Report& report, float snrDb, float rssiDbm) {
+void takeReport(const sensorlink::Report& report, float snrDb, float rssiDbm, bool withHome) {
   if (report.nodeId == settings.nodeId) return;
   const uint32_t now = millis();
-  const HeardSensor* s = heard.report(report, snrDb, rssiDbm, now);
+  const HeardSensor* s = heard.report(report, snrDb, rssiDbm, now, withHome);
   if (!s) return;
   flashUntil = now + 60;
   taskENTER_CRITICAL();
@@ -139,10 +139,10 @@ void takeReport(const sensorlink::Report& report, float snrDb, float rssiDbm) {
 
 void listen() {
   static Listener::Message message;
-  if (!listener.next(message)) return;
-  if (message.isReport) return takeReport(message.report, message.snrDb, message.rssiDbm);
+  if (!listener.next(message, linkKey())) return;
+  if (message.isReport) return takeReport(message.report, message.snrDb, message.rssiDbm, message.withHome);
   if (message.answer.nodeId == settings.nodeId) return;
-  const HeardSensor* s = heard.answer(message.answer, millis());
+  const HeardSensor* s = heard.answer(message.answer, millis(), message.withHome);
   if (!s) return;
   LOG("Missed a report of %04X, %u in a row\n", s->id, s->missedInARow);
   if (s->missedInARow == 3 && !quietNights) play(BEEPS_WEAK);  // a better place is needed
@@ -466,8 +466,14 @@ void lookAtUsb() {
     if (length == 0) continue;
     length = 0;
     const Settings before = settings;
+    uint8_t keyBefore[sizeof(LINK_KEY)];
+    memcpy(keyBefore, linkKey(), sizeof(keyBefore));
     Serial.println(obeyLine(line) ? "OK" : "Not understood. Type help.");
     if (memcmp(&before, &settings, sizeof(settings))) changed = describeNext = true;
+    if (memcmp(keyBefore, linkKey(), sizeof(keyBefore))) {
+      heard.forgetKeys();
+      changed = true;
+    }
   }
 }
 
