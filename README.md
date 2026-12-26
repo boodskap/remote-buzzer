@@ -12,9 +12,10 @@ The case is 83 × 105 × 24 mm, and 32 mm at the speaker. A turning bar holds th
 
 ![The board with the radio boards on it](docs/images/pcb_assembled.png)
 
+> [!NOTE]
+> This is an open-source prototype, shared for you to build, learn from and improve. The programs are tested on a computer, and trying them on real boards is the next step. Please review the design for your own needs and use it at your own discretion. If you build one, we'd love to hear how it goes.
+
 > [!IMPORTANT]
-> This is a proof of concept, not a finished product. The program compiles and its logic is tested on a computer, but nothing has been printed, wired or run on real boards yet. Have someone qualified check the design and the wiring before you use it.
->
 > **It is a convenience, not an alarm system.** Radio reports get lost, and a report that the buzzer does not hear makes no sound. It must not replace a certified smoke, gas or carbon monoxide alarm, a nurse call or an emergency button.
 
 ## What it does
