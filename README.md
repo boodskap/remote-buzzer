@@ -8,6 +8,10 @@ A small box with a speaker that sounds when one of your sensors has news: somebo
 
 The case is 83 × 105 × 24 mm, and 32 mm at the speaker. A turning bar holds the battery pack in. The charger's cable, which leaves the top, is not drawn.
 
+![Top and bottom of the circuit board](docs/images/pcb.png)
+
+![The board with the radio boards on it](docs/images/pcb_assembled.png)
+
 > [!IMPORTANT]
 > This is a proof of concept, not a finished product. The program compiles and its logic is tested on a computer, but nothing has been printed, wired or run on real boards yet. Have someone qualified check the design and the wiring before you use it.
 >
@@ -177,9 +181,7 @@ The program turns on the XIAO's own pull-up resistor for the button, so no other
 
 ## Circuit board
 
-![Top and bottom of the circuit board](docs/images/pcb.png)
-
-![The board with the radio boards on it](docs/images/pcb_assembled.png)
+The pictures of the board are [at the top of this page](#remote-buzzer).
 
 The board replaces most of the wiring above. The radio boards and the amplifier are the same bought ones, and the program does not change.
 
