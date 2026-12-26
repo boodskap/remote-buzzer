@@ -10,6 +10,10 @@
 enum Sound : uint8_t { kNoSound = 0, kChime = 1, kRing = 2, kSiren = 3 };
 static const char* const SOUND_NAMES[] = {"none", "chime", "ring", "siren"};
 
+// Not a reading: it stands for a sensor that went silent, in the choices and in the Ringer.
+constexpr uint8_t kSilentCode = 255;
+constexpr const char* SILENT_NAME = "silent";
+
 // The sound for a reading that says yes, until somebody chooses another one.
 inline Sound usualSound(uint8_t code) {
   switch (code) {
@@ -37,7 +41,7 @@ inline Sound usualSound(uint8_t code) {
 
 struct Rule {
   uint16_t id;    // 0: every sensor
-  uint8_t code;   // a yes-or-no reading. 0: every reading that the receiver warns about
+  uint8_t code;   // a yes-or-no reading, or kSilentCode. 0: every reading that the receiver warns about
   uint8_t sound;
 };
 
@@ -89,6 +93,21 @@ struct Choices {
     if (!rule && k->alarm) rule = find(0, 0);
     return rule ? static_cast<Sound>(rule->sound) : usualSound(code);
   }
+  // For a sensor that went silent. A choice for "all" readings counts only if it is for no sound:
+  // whoever wants to hear every reading of a door has not asked for this.
+  Sound soundForSilence(uint16_t id, bool looksAfterPeople) const {
+    const Rule* rule = find(id, kSilentCode);
+    if (!rule && noneFor(id)) return kNoSound;
+    if (!rule) rule = find(0, kSilentCode);
+    if (!rule && noneFor(0)) return kNoSound;
+    return rule ? static_cast<Sound>(rule->sound) : looksAfterPeople ? kRing : kNoSound;
+  }
+
+ private:
+  bool noneFor(uint16_t id) const {
+    const Rule* rule = find(id, 0);
+    return rule && rule->sound == kNoSound;
+  }
 };
 
 // ---------- Tones ----------
@@ -117,6 +136,15 @@ inline uint16_t toneOf(Sound sound, uint32_t t) {
   }
 }
 
+// Three falling notes for a sensor that went silent, so that nobody takes it for a call. With "ring"
+// they come every 15 seconds for five minutes, and then once an hour until the button is pressed.
+constexpr uint32_t SILENT_REMIND_MS = 3600000;
+inline uint16_t toneOfSilence(Sound sound, uint32_t t) {
+  if (sound == kSiren) return toneOf(kSiren, t);
+  if (sound == kRing) t %= RING_EVERY_MS;
+  return t < 180 ? 740 : t < 360 ? 590 : t < 540 ? 440 : 0;
+}
+
 // ---------- What is going on ----------
 
 class Ringer {
@@ -124,7 +152,7 @@ class Ringer {
   static constexpr size_t kMost = 32;
   struct Trouble {
     uint16_t id;
-    uint8_t code;      // 0: somebody switched the buzzer on by radio
+    uint8_t code;      // 0: somebody switched the buzzer on by radio. kSilentCode: the sensor went silent
     Sound sound;
     bool hushed;
     int32_t count;     // of a call button: another press rings again
@@ -158,6 +186,20 @@ class Ringer {
     return began;
   }
 
+  // A sensor went silent, or is heard again. It may be told as often as you like. Returns true if
+  // it began to sound.
+  bool silent(uint16_t id, Sound sound, uint32_t now) {
+    if (sound == kNoSound) return remove(id, kSilentCode), false;
+    Trouble* t = find(id, kSilentCode);
+    if (t && t->sound == sound) return false;
+    if (!t && count_ >= kMost) return false;  // there is enough noise already
+    if (!t) t = add();
+    *t = {id, kSilentCode, sound, false, 0, now, 0};
+    last_ = *t;
+    hasLast_ = true;
+    return true;
+  }
+
   // Rings until it is switched off, or until hush().
   void switchOn(bool on, uint32_t now) {
     if (!on) return remove(0, 0);
@@ -170,7 +212,8 @@ class Ringer {
     bool any = false;
     for (size_t i = 0; i < count_; i++) {
       Trouble& t = all_[i];
-      if (!current(t, now)) continue;
+      const bool reminds = t.code == kSilentCode && t.sound == kRing && !t.hushed;  // also between two of them
+      if (!current(t, now) && !reminds) continue;
       t.hushed = true;
       t.hushedAt = now;
       any = true;
@@ -187,7 +230,9 @@ class Ringer {
       if (audible(t, now) && (!best || t.sound > best->sound)) best = &t;
     }
     playing = best ? best->sound : kNoSound;
-    return best ? toneOf(best->sound, now - best->since) : 0;
+    if (!best) return 0;
+    const uint32_t age = now - best->since;
+    return best->code == kSilentCode ? toneOfSilence(best->sound, age) : toneOf(best->sound, age);
   }
 
   // Whether some sensor still says yes, sounding or not.
@@ -205,13 +250,18 @@ class Ringer {
     Trouble* t = find(id, code);
     if (t) *t = all_[--count_];
   }
+  void removeAll(uint16_t id) {
+    for (size_t i = count_; i-- > 0;) if (all_[i].id == id) all_[i] = all_[--count_];
+  }
 
  private:
   // Whether it would sound without the button
   static bool current(const Trouble& t, uint32_t now) {
     if (t.hushed) return t.sound == kSiren && now - t.hushedAt >= SIREN_REMIND_MS;
     if (t.sound == kSiren || t.code == 0) return true;
-    return now - t.since < (t.sound == kRing ? RING_FOR_MS : CHIME_MS);
+    const uint32_t age = now - t.since;
+    if (t.code == kSilentCode && t.sound == kRing && age % SILENT_REMIND_MS < CHIME_MS) return true;
+    return age < (t.sound == kRing ? RING_FOR_MS : CHIME_MS);
   }
   static bool audible(const Trouble& t, uint32_t now) {
     if (!current(t, now)) return false;

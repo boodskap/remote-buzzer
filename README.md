@@ -19,6 +19,7 @@ The case is 83 × 105 × 24 mm, and 32 mm at the speaker. A turning bar holds th
 - **Works out of the box.** Everything that the receiver warns about already has a sound. You only change what you don't like.
 - **Has one button.** A press makes it quiet. When nothing sounds, a press tests the speaker and the radio.
 - **Notices a bad place.** If it misses three reports of a sensor in a row that the receiver did get, it gives two low beeps.
+- **Notices a dead sensor.** If a leak, gas, smoke, CO, fall or flood sensor or a call button is not heard any more, it gives three falling notes. You can turn this on for every other sensor too.
 - **Goes on in a power cut,** for about three days by calculation.
 - **Shows up on the [LoRa Receiver](https://github.com/boodskap/lora-receiver)'s web page,** which can pass its state on to [Boodskap](https://boodskap.io), an IoT platform. From the web page you can make it ring, or keep it quiet at night.
 - **Works with a LoRaWAN gateway** instead: your network server tells it when to ring.
@@ -36,6 +37,18 @@ You can use as many buzzers as you like. They only listen, so they do not distur
 
 After five minutes the siren sounds for ten seconds in every minute.
 
+### A sensor that went silent
+
+Sensors report regularly even when there is no news. When three of these reports in a row are missing, the sensor may have an empty battery or be broken. The receiver's web page goes by the same rule.
+
+- For sensors that people count on (leak, gas leak, smoke, CO, fall, flood and the call button) you hear **three falling notes** every 15 seconds for five minutes, and then once an hour until you press the button or the sensor is back. Meanwhile the light flashes.
+- Other sensors make no sound. Choose one with `sound 4A2F silent chime`, or for all of them with `sound all silent chime`.
+- **It takes as long as three reports,** for example nine hours for a leak sensor with its first settings. A shorter `period_s` on the sensor's card on the receiver's page brings the warning sooner and costs battery.
+- A sensor tells its period after a restart, or when its settings change. Until then the buzzer goes by the first setting of the leak sensor (3 hours) and one hour for the others that people count on. If you had chosen a longer one, there can be one false warning, and then it knows. For all other sensors it waits a day and a half.
+- It remembers the sensors when it is switched off. If you no longer use one, type `forget 4A2F` over USB, or it goes on missing it.
+- The setting for quiet nights keeps these notes quiet too.
+- Sensors that the receiver sent to a LoRaWAN gateway are left out. If you switched one over USB, use `forget`.
+
 ### Choosing without a computer
 
 Something chimed or rang that you never want to hear again? Hold the button for five seconds, within ten minutes. Three falling beeps mean that this reading of this sensor stays silent from now on. One low beep means no: a siren can only be silenced for good over USB.
@@ -49,6 +62,8 @@ Connect the XIAO to a computer with a USB data cable. Open the Arduino IDE's Ser
 | `heard` | Lists the sensors that were heard, with their readings, sounds and signal |
 | `sound 4A2F open chime` | Chimes when the door sensor 4A2F opens. The receiver's web page shows the same four characters in a new sensor's name |
 | `sound all arrived none` | No sound for `arrived`, whichever sensor it is |
+| `sound 4A2F silent chime` | A chime when this sensor is not heard any more. Also `ring` for the three notes with reminders, or `none` |
+| `forget 4A2F` | Forgets a sensor that you no longer use |
 | `sound all all none` | Silence for everything that is not chosen by itself. Start with this if only a few sensors matter |
 | `sound 4A2F all usual` | Forgets that choice |
 | `sounds` | Lists your choices |
@@ -236,7 +251,7 @@ A sensor sends only as strongly as the **receiver** needs. If the buzzer is much
 2. Trigger each sensor that matters, and check that the buzzer sounds.
 3. After a day, type `heard` over USB. It counts what was missed for each sensor. Above 0 dB is a comfortable signal. Below about −10 dB, look for a better place.
 
-Two low beeps mean that three reports of one sensor in a row were missed. It cannot notice a report that neither the buzzer nor the receiver heard. The receiver's web page shows sensors that went silent.
+Two low beeps mean that three reports of one sensor in a row were missed. A single report that neither the buzzer nor the receiver heard goes unnoticed. If three regular ones are missing, you hear the [three falling notes](#a-sensor-that-went-silent).
 
 **Check it once a month:** press the call button, or wet the leak sensor. The buzzer's own button tests its speaker and its link to the receiver, but not whether it hears your sensors.
 
@@ -259,13 +274,14 @@ It reports `mains_on`, `switched_on` and its battery.
 | Two rising beeps after a press | The speaker works, and the receiver answered |
 | One low beep after a press | The receiver did not answer, or this can't be done |
 | Three falling beeps after a long press | This one stays silent from now on |
+| Three falling notes, again and again | A sensor [went silent](#a-sensor-that-went-silent). Look at its battery |
 | Two low beeps | Reports of a sensor were missed. Look for a better place |
 | Two short beeps every ten minutes | The battery is low and there is no power |
 
 | Light | Meaning |
 |---|---|
 | Blinks fast | It is sounding |
-| A flash every two seconds | It is quiet, but a sensor still says yes |
+| A flash every two seconds | It is quiet, but a sensor still says yes, or one that people count on went silent |
 | A single flash | It heard a sensor |
 | On all the time | The radio does not work |
 
@@ -334,7 +350,7 @@ A wall display, a light or a siren can listen in the same way. Copy three files 
 |---|---|
 | `sensor_link.h` | The radio messages |
 | `listener.h` | Receives them with RadioLib on any SX1262 radio, and checks their signature. It never sends |
-| `heard_sensors.h` | Remembers each sensor's last report, sorts out repeated and old ones, and counts what was missed. No Arduino code |
+| `heard_sensors.h` | Remembers each sensor's last report, sorts out repeated and old ones, counts what was missed, and tells which ones went silent. No Arduino code |
 
 ```cpp
 Listener listener(radio, IRQ_PIN);  // the radio is set up as in config.h

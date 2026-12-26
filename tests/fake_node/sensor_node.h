@@ -27,13 +27,14 @@ extern bool fakeAnswers;             // whether the receiver is there
 extern int fakeRestarts;
 extern sensorlink::Report fakeTold;  // what the buzzer sent last
 extern int fakeTimesTold;
-extern std::string fakeFile;
+extern std::string fakeFile, fakeKnown;
+inline std::string& fakeNamed(const char* name) { return strcmp(name, "/known") ? fakeFile : fakeKnown; }
 
 inline int32_t setting(uint8_t code) { return settings.product.get(code, 0); }
 inline uint16_t readBatteryMv() { return fakeBatteryMv; }
 inline bool saveSettings(const Settings&) { return true; }
-inline bool readFile(const char*, void* data, size_t size) { if (fakeFile.size() != size) return false; memcpy(data, fakeFile.data(), size); return true; }
-inline bool writeFile(const char*, const void* data, size_t size) { fakeFile.assign(static_cast<const char*>(data), size); return true; }
+inline bool readFile(const char* name, void* data, size_t size) { const std::string& f = fakeNamed(name); if (f.size() != size) return false; memcpy(data, f.data(), size); return true; }
+inline bool writeFile(const char* name, const void* data, size_t size) { fakeNamed(name).assign(static_cast<const char*>(data), size); return true; }
 inline void restart() { fakeRestarts++; }
 inline void switchLink(Link link, bool) { settings.link = link; fakeRestarts++; }
 inline uint32_t nextSequence() { static uint32_t n = 0; return ++n; }

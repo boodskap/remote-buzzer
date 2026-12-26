@@ -52,6 +52,52 @@ void startNodeWatchdog() {
 // that can go on for many minutes.
 void stillRunning() { NRF_WDT->RR[NODE_WATCHDOG_CHANNEL] = WDT_RR_RR_Reload; }
 
+// ---------- USB ----------
+
+// A solar panel or a phone charger gives 5 V at the USB pin without any computer behind it. The chip
+// then keeps its USB part and the fast crystal clock running for nothing. So when no computer has
+// answered for a minute, the USB part goes to rest. It looks again for a few seconds every ten
+// minutes, and at once when the 5 V go and come back, or after a restart.
+extern "C" void tusb_hal_nrf_power_event(uint32_t event);  // of the USB library: 0 power came, 1 gone, 2 ready
+
+struct UsbRest {
+  enum Do : uint8_t { kNothing, kRest, kWake };
+  static constexpr uint32_t WAIT_MS = 60000, LOOK_MS = 6000, EVERY_MS = 600000;
+  uint32_t since = 0;        // when the 5 V came, or a computer was last there, or when it went to rest
+  uint32_t waitMs = WAIT_MS;
+
+  Do look(bool power, bool running, bool computer, uint32_t now) {
+    if (!power || computer) {
+      since = now;
+      waitMs = WAIT_MS;
+    } else if (running && now - since >= waitMs) {
+      since = now;
+      return kRest;
+    } else if (!running && now - since >= EVERY_MS) {
+      since = now;
+      waitMs = LOOK_MS;
+      return kWake;
+    }
+    return kNothing;
+  }
+};
+
+void lookAfterUsb() {
+  static UsbRest rest;
+  constexpr uint32_t READY = POWER_USBREGSTATUS_VBUSDETECT_Msk | POWER_USBREGSTATUS_OUTPUTRDY_Msk;
+  const bool computer = TinyUSBDevice.mounted() && !TinyUSBDevice.suspended();
+  // The 5 V must not go in the middle of a change, so that news has to wait
+  NVIC_DisableIRQ(POWER_CLOCK_IRQn);
+  const bool power = (NRF_POWER->USBREGSTATUS & READY) == READY;
+  const UsbRest::Do what = rest.look(power, NRF_USBD->ENABLE, computer, millis());
+  if (what == UsbRest::kRest) tusb_hal_nrf_power_event(1);
+  if (what == UsbRest::kWake) {
+    tusb_hal_nrf_power_event(0);
+    tusb_hal_nrf_power_event(2);
+  }
+  NVIC_EnableIRQ(POWER_CLOCK_IRQn);
+}
+
 // ---------- What the product's sketch has to give ----------
 
 // Called once after power-up, before anything else: put the product's pins in order.
@@ -518,6 +564,7 @@ bool sleepFor(uint32_t ms) {
   const uint32_t start = millis();
   while (millis() - start < ms) {
     stillRunning();
+    lookAfterUsb();
     if (Serial) setUpOverUsb();
     if (reportNow && reportNow() && mayReportEarly(millis() - start)) return true;
     const uint32_t left = ms - (millis() - start);

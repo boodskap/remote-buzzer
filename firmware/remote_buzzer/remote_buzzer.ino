@@ -18,6 +18,7 @@ constexpr uint8_t PIN_BUTTON = D0;   // to GND
 constexpr uint8_t PIN_SPEAKER = D6;  // through 10k and 1k to the amplifier's input
 constexpr uint8_t PIN_LIGHT = D7;    // 470 ohm and a green LED to GND
 constexpr const char* CHOICES_FILE = "/choices";
+constexpr const char* KNOWN_FILE = "/known";
 
 Listener listener(radio, PIN_LORA_IRQ);
 HeardSensors heard;
@@ -145,6 +146,43 @@ void listen() {
   if (!s) return;
   LOG("Missed a report of %04X, %u in a row\n", s->id, s->missedInARow);
   if (s->missedInARow == 3 && !quietNights) play(BEEPS_WEAK);  // a better place is needed
+}
+
+// ---------- Sensors that went silent ----------
+
+// Every second. Not while the radio is broken or the battery is empty: then it is this unit that is deaf.
+void lookForSilence() {
+  static uint32_t lookedAt = 0, savedAt = 0;
+  static bool unsaved = false, wasDeaf = false;
+  const uint32_t now = millis();
+  if (now - lookedAt < 1000) return;
+  lookedAt = now;
+  const bool deaf = stopped || !radioReady;
+  if (wasDeaf && !deaf) heard.startAgain(now);
+  wasDeaf = deaf;
+  if (deaf) return;
+  heard.judge(now);
+  for (size_t i = 0; i < HeardSensors::kPlaces; i++) {
+    const HeardSensor& s = heard[i];
+    if (!s.id) continue;
+    const Sound sound = s.silent ? choices.soundForSilence(s.id, HeardSensors::looksAfterPeople(s.product)) : kNoSound;
+    taskENTER_CRITICAL();
+    const bool began = ringer.silent(s.id, sound, now);
+    taskEXIT_CRITICAL();
+    if (began) LOG("%04X went silent\n", s.id);
+  }
+  // Kept through a restart, so that a sensor that died during a power cut is missed as well.
+  if (heard.changed()) unsaved = true;
+  if (!unsaved || now - savedAt < 60000) return;
+  static KnownSensors known;
+  heard.keep(known);
+  unsaved = !writeFile(KNOWN_FILE, &known, sizeof(known));
+  savedAt = now;
+}
+
+void loadKnownSensors() {
+  static KnownSensors known;
+  if (readFile(KNOWN_FILE, &known, sizeof(known)) && known.believable()) heard.remember(known, millis());
 }
 
 // ---------- LoRaWAN ----------
@@ -275,7 +313,7 @@ void obeyButton() {
 
 const char* sensorName(uint16_t id) {
   const HeardSensor* s = heard.find(id);
-  return s && s->hasReport ? sensorlink::productName(s->latest.product) : "Sensor";
+  return s && s->product ? sensorlink::productName(s->product) : "Sensor";
 }
 
 void showHeard() {
@@ -284,6 +322,11 @@ void showHeard() {
     const HeardSensor& s = heard[i];
     if (!s.id) continue;
     any = true;
+    if (s.silent) Serial.printf("%04X  SILENT: %s\n", s.id, SOUND_NAMES[choices.soundForSilence(s.id, HeardSensors::looksAfterPeople(s.product))]);
+    if (!s.hasReport && !s.missed) {
+      Serial.printf("%04X  %-13s not heard since this buzzer started\n", s.id, sensorName(s.id));
+      continue;
+    }
     if (!s.hasReport) {
       Serial.printf("%04X  only the receiver's answers were heard, not the sensor itself\n", s.id);
       continue;
@@ -303,8 +346,9 @@ void showChoices() {
   for (size_t i = 0; i < choices.count; i++) {
     const Rule& r = choices.rules[i];
     const sensorlink::ValueKind* k = sensorlink::valueKind(r.code);
-    if (r.id) Serial.printf("sound %04X %s %s\n", r.id, k ? k->name : "all", SOUND_NAMES[r.sound]);
-    else Serial.printf("sound all %s %s\n", k ? k->name : "all", SOUND_NAMES[r.sound]);
+    const char* const what = r.code == kSilentCode ? SILENT_NAME : k ? k->name : "all";
+    if (r.id) Serial.printf("sound %04X %s %s\n", r.id, what, SOUND_NAMES[r.sound]);
+    else Serial.printf("sound all %s %s\n", what, SOUND_NAMES[r.sound]);
   }
   Serial.println("Everything else sounds as in the README.");
 }
@@ -314,6 +358,8 @@ void showBuzzerHelp() {
   Serial.println("sounds               what was chosen");
   Serial.println("sound 4A2F open chime   choose: a sensor or all, a reading or all, and");
   Serial.println("                     siren, ring, chime, none, or usual to forget the choice");
+  Serial.println("sound all silent chime  the same for a sensor that is not heard any more");
+  Serial.println("forget 4A2F          a sensor that is not used any more");
   Serial.println("volume 1..10         of everything but the siren");
   Serial.println("play siren           hear a sound (siren, ring or chime)");
 }
@@ -331,7 +377,9 @@ bool chooseSound(char* words) {
     if (!id) return false;
   }
   uint8_t code = 0;
-  if (strcmp(what, "all")) {
+  if (!strcmp(what, SILENT_NAME)) {
+    code = kSilentCode;
+  } else if (strcmp(what, "all")) {
     for (const sensorlink::ValueKind& k : sensorlink::kValueKinds) if (k.yesNo && !strcmp(k.name, what)) code = k.code;
     if (!code) return false;
   }
@@ -343,6 +391,17 @@ bool chooseSound(char* words) {
     if (!strcmp(which, SOUND_NAMES[s])) return choices.choose(id, code, static_cast<Sound>(s)) && saveChoices();
   }
   return false;
+}
+
+bool forgetSensor(const char* who) {
+  uint8_t bytes[2];
+  if (!sensorlink::parseHex(who, bytes, sizeof(bytes))) return false;
+  const uint16_t id = bytes[0] << 8 | bytes[1];
+  if (!heard.forget(id)) return false;
+  taskENTER_CRITICAL();
+  ringer.removeAll(id);
+  taskEXIT_CRITICAL();
+  return true;
 }
 
 bool playSound(const char* name) {
@@ -364,6 +423,7 @@ bool obeyLine(char* line) {
   if (!strcmp(line, "heard")) return showHeard(), true;
   if (!strcmp(line, "sounds")) return showChoices(), true;
   if (!strncmp(line, "sound ", 6)) return chooseSound(line + 6);
+  if (!strncmp(line, "forget ", 7)) return forgetSensor(line + 7);
   if (!strncmp(line, "play ", 5)) return playSound(line + 5);
   if (!strncmp(line, "volume ", 7)) {
     const long wanted = atol(line + 7);
@@ -466,6 +526,7 @@ void startWatchdog() {
 void setup() {
   beginNode();
   loadChoices();
+  loadKnownSensors();
   radioFault = !radioReady;
   if (settings.link != kLorawan && radioReady) listener.start();
   startWatchdog();
@@ -477,9 +538,13 @@ void loop() {
   NRF_WDT->RR[0] = WDT_RR_RR_Reload;
   lookAtUsb();
   lookAtBattery();
-  if (stopped) return delay(100);
+  if (stopped) {
+    lookForSilence();  // notes that nobody listens now
+    return delay(100);
+  }
   if (settings.link == kLorawan) listenToGateway();
   else if (radioReady) listen();
+  if (settings.link != kLorawan) lookForSilence();
   followSettings();
   obeyButton();
   if (reportSoon) {

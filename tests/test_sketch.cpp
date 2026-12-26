@@ -18,7 +18,7 @@ uint16_t fakeBatteryMv = 4100;
 bool fakeAnswers = true;
 int fakeRestarts = 0, fakeTimesTold = 0;
 sensorlink::Report fakeTold;
-std::string fakeFile;
+std::string fakeFile, fakeKnown;
 
 #include "remote_buzzer.ino"
 
@@ -197,6 +197,70 @@ int main() {
   run(70000);
   CHECK(radio.listening && !stopped);
   fakeBatteryMv = 4100;
+
+  // A leak sensor that reports every minute falls silent: three notes, but no siren
+  const auto alive = [](uint32_t sequence) {
+    sensorlink::Report r;
+    r.nodeId = 0x7777;
+    r.sequence = sequence;
+    r.product = sensorlink::kLeakProduct;
+    r.values.add(sensorlink::kLeak, 0);
+    r.settings.add(sensorlink::kPeriodS, 60);
+    uint8_t out[sensorlink::kMaxReportSize];
+    arrive(out, sensorlink::encode(r, LINK_KEY, out));
+  };
+  while (ringer.size()) ringer.remove(ringer[0].id, ringer[0].code);
+  alive(1);
+  run(235000);
+  CHECK(soundMs == 0 && !heard.find(0x7777)->silent);
+  run(10000);
+  CHECK(heard.find(0x7777)->silent && soundMs > 400 && soundMs < 700);
+  press(100);
+  run(30000);
+  CHECK(soundMs == 0 && ringer.any());
+  alive(2);  // back again: the light goes out
+  run(1500);
+  CHECK(!ringer.any() && !heard.find(0x7777)->silent);
+  // "Never again" with the button, and the way back over USB
+  run(245000);
+  CHECK(heard.find(0x7777)->silent);
+  press(5500);
+  CHECK(!ringer.any() && choices.soundForSilence(0x7777, true) == kNoSound);
+  run(1000);  // the three falling beeps
+  run(20000);
+  CHECK(soundMs == 0);
+  Serial.open = true;
+  CHECK(type("heard").find("7777  SILENT: none") != std::string::npos);
+  CHECK(type("sounds").find("sound 7777 silent none") != std::string::npos);
+  CHECK(type("sound 7777 silent usual").find("OK") != std::string::npos);
+  run(2000);
+  CHECK(soundMs > 400);
+  // A sensor that was given away. It is no longer in the file either.
+  CHECK(fakeKnown.size() == sizeof(KnownSensors));
+  const std::string before7777 = fakeKnown;
+  CHECK(type("forget 7777").find("OK") != std::string::npos && !heard.find(0x7777) && !ringer.any());
+  CHECK(type("forget 7777").find("Not understood") != std::string::npos);
+  run(65000);
+  CHECK(fakeKnown != before7777);
+  Serial.open = false;
+  run(100);
+  // While the battery was empty nobody listened, so nobody is called silent afterwards
+  alive(3);
+  run(1000);
+  fakePower.USBREGSTATUS = 0;
+  fakeBatteryMv = 3200;
+  run(130000);
+  CHECK(stopped);
+  run(400000);
+  fakePower.USBREGSTATUS = 1;
+  fakeBatteryMv = 4100;
+  run(70000);
+  CHECK(!stopped && !heard.find(0x7777)->silent && !ringer.any());
+  run(250000);
+  CHECK(heard.find(0x7777)->silent);
+  // The file brings the sensors back after a restart
+  loadKnownSensors();
+  CHECK(heard.find(0x7777) && !heard.find(0x7777)->silent && heard.find(0x7777)->periodS == 60);
 
   // LoRaWAN: joins as Class C, and a downlink rings within a second
   settings.link = kLorawan;
