@@ -188,6 +188,8 @@ The board replaces most of the wiring above. The radio boards and the amplifier 
 > [!IMPORTANT]
 > This board has been designed and checked on a computer only. Nobody has made or tested one. Have someone qualified review it before you order it.
 
+**Try its shape on paper first.** Print the [paper template](hardware/pcb/fabrication/remote_buzzer_paper_template.pdf) on A4 at 100 % ("Actual size"), check its rulers, stick it on card, cut it out and lay it in the printed case. It shows the outline, the screw holes and the height, not the circuit.
+
 | In [`hardware/pcb`](hardware/pcb) | For |
 |---|---|
 | [`fabrication/remote_buzzer_gerbers.zip`](hardware/pcb/fabrication/remote_buzzer_gerbers.zip) | The board maker. Order 2 layers, 1.6 mm, lead-free finish |
